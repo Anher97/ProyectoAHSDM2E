@@ -43,8 +43,19 @@ public class Alquiler {
     private Estado estado;
 
     // Enum para los estados
-    public enum Estado{
+    public enum Estado {
         PENDIENTE, CONFIRMADO, FINALIZADO
     }
+
+    // Constructor con parámetros
+    public Alquiler(Usuario usuario, Camion camion, LocalDate fechaInicio, LocalDate fechaFin, double total, Estado estado) {
+        this.usuario = usuario;
+        this.camion = camion;
+        this.fechaInicio = fechaInicio;
+        this.fechaFin = fechaFin;
+        this.total = total;
+        this.estado = estado;
+    }
+
 
 }

@@ -37,4 +37,12 @@ public class Camion {
     @Column(name = "descripcion")
     private String descripcion;
 
+    public Camion(String marca, String modelo, int anio, double precioPorDia, boolean disponibilidad, String descripcion) {
+        this.marca = marca;
+        this.modelo = modelo;
+        this.anio = anio;
+        this.precioPorDia = precioPorDia;
+        this.disponibilidad = disponibilidad;
+        this.descripcion = descripcion;
+    }
 }

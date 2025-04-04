@@ -32,4 +32,11 @@ public class Valoracion {
 
     @Column(name = "puntuacion", nullable = false)
     private int puntuacion; // De 1 a 5, por ejemplo
+
+    public Valoracion(Camion camion, Usuario usuario, String comentario, int puntuacion) {
+        this.camion = camion;
+        this.usuario = usuario;
+        this.comentario = comentario;
+        this.puntuacion = puntuacion;
+    }
 }

@@ -32,6 +32,14 @@ public class Usuario {
     @Column(name = "rol", nullable = false)
     private Rol rol;
 
+    // Constructor sin idUsuario
+    public Usuario(String nombre, String email, String contrasena, Rol rol) {
+        this.nombre = nombre;
+        this.email = email;
+        this.contrasena = contrasena;
+        this.rol = rol;
+    }
+
     // Enum para los roles
     public enum Rol {
         EMPLEADO, CLIENTE, ADMINISTRADOR
