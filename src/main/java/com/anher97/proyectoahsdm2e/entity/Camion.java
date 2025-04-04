@@ -1,0 +1,39 @@
+package com.anher97.proyectoahsdm2e.entity;
+
+import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+@Getter
+@Setter
+@AllArgsConstructor
+@NoArgsConstructor
+@Entity
+@Table(name = "camiones")
+public class Camion {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id_camion")
+    private int idCamion;
+
+    @Column(name = "marca", nullable = false)
+    private String marca;
+
+    @Column(name = "modelo", nullable = false)
+    private String modelo;
+
+    @Column(name = "anio", nullable = false)
+    private int anio;
+
+    @Column(name = "precio_por_dia", nullable = false)
+    private double precioPorDia;
+
+    @Column(name = "disponibilidad", nullable = false)
+    private boolean disponibilidad;
+
+    @Column(name = "descripcion")
+    private String descripcion;
+}
