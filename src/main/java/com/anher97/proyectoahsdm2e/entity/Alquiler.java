@@ -38,6 +38,13 @@ public class Alquiler {
     @Column(name = "total", nullable = false)
     private double total;
 
+    @Enumerated(EnumType.STRING)
     @Column(name = "estado", nullable = false)
-    private String estado; // Puede ser "pendiente", "aprobado", "finalizado", etc.
+    private Estado estado;
+
+    // Enum para los estados
+    public enum Estado{
+        PENDIENTE, CONFIRMADO, FINALIZADO
+    }
+
 }

@@ -22,8 +22,8 @@ public class Usuario {
     @Column(name = "nombre", nullable = false)
     private String nombre;
 
-    @Column(name = "correo_electronico", nullable = false, unique = true)
-    private String correoElectronico;
+    @Column(name = "email", nullable = false, unique = true)
+    private String email;
 
     @Column(name = "contrasena", nullable = false)
     private String contrasena;

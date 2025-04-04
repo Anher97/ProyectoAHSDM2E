@@ -36,4 +36,5 @@ public class Camion {
 
     @Column(name = "descripcion")
     private String descripcion;
+
 }
