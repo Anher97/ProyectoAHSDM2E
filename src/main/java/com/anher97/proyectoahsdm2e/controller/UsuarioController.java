@@ -35,9 +35,9 @@ public class UsuarioController {
 
     // Obtener un usuario por email
     @GetMapping("/email/{email}")
-    public ResponseEntity<Usuario> getUsuarioByEmail(@PathVariable("email") String email) {
-        Usuario usuario = usuarioService.getUsuarioByEmail(email);
-        if (usuario != null) {
+    public ResponseEntity<Optional<Usuario>> getUsuarioByEmail(@PathVariable("email") String email) {
+        Optional<Usuario> usuario = usuarioService.getUsuarioByEmail(email);
+        if (usuario.isPresent()) {
             return new ResponseEntity<>(usuario, HttpStatus.OK);
         } else {
             return new ResponseEntity<>(HttpStatus.NOT_FOUND);

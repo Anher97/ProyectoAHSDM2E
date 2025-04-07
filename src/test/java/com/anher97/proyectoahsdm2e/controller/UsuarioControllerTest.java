@@ -10,6 +10,8 @@ import org.mockito.MockitoAnnotations;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
+import java.util.Optional;
+
 import static org.mockito.Mockito.*;
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -57,10 +59,10 @@ class UsuarioControllerTest {
     @Test
     void testGetUsuarioByEmail_UsuarioExistente() {
         // Arrange
-        when(usuarioService.getUsuarioByEmail("juan@email.com")).thenReturn(usuario);
+        when(usuarioService.getUsuarioByEmail("juan@email.com")).thenReturn(Optional.ofNullable(usuario));
 
         // Act
-        ResponseEntity<Usuario> response = usuarioController.getUsuarioByEmail("juan@email.com");
+        ResponseEntity<Optional<Usuario>> response = usuarioController.getUsuarioByEmail("juan@email.com");
 
         // Assert
         assertEquals(HttpStatus.OK, response.getStatusCode());
@@ -73,7 +75,7 @@ class UsuarioControllerTest {
         when(usuarioService.getUsuarioByEmail("noexistente@email.com")).thenReturn(null);
 
         // Act
-        ResponseEntity<Usuario> response = usuarioController.getUsuarioByEmail("noexistente@email.com");
+        ResponseEntity<Optional<Usuario>> response = usuarioController.getUsuarioByEmail("noexistente@email.com");
 
         // Assert
         assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
