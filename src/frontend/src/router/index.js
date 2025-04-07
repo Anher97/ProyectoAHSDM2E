@@ -1,13 +1,19 @@
 // src/router/index.js
-import { createRouter, createWebHistory } from 'vue-router';
+import {createRouter, createWebHistory} from 'vue-router';
 import Usuario from '../views/Usuario.vue';
 import Camion from '../views/Camion.vue';
-import Valoracion from '../views/Valoracion.vue';
 
 const routes = [
-    { path: '/', component: Usuario },
-    { path: '/camiones', component: Camion },
-    { path: '/valoraciones', component: Valoracion }
+    {
+        path: '/',
+        component: Usuario,
+        name: 'Usuarios'
+    },
+    {
+        path: '/camiones',
+        component: Camion,
+        name: 'Camiones'
+    },
 ];
 
 const router = createRouter({

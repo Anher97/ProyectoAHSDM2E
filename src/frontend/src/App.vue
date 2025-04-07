@@ -5,7 +5,6 @@
       <ul>
         <li><router-link to="/">Usuarios</router-link></li>
         <li><router-link to="/camiones">Camiones</router-link></li>
-        <li><router-link to="/valoraciones">Valoraciones</router-link></li>
       </ul>
     </nav>
     <router-view></router-view>
