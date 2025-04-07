@@ -26,4 +26,8 @@ public class CamionService {
     public void deleteCamion(int id) {
         camionRepository.deleteById(id);
     }
+
+    public Iterable<Camion> getAllCamiones() {
+        return camionRepository.findAll();
+    }
 }

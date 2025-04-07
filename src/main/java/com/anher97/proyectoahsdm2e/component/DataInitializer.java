@@ -45,6 +45,7 @@ public class DataInitializer implements CommandLineRunner {
             // Insertar camiones
             camionRepository.save(new Camion("Mercedes", "Actros", 2020, 120.0, true, "Camión de carga pesada, ideal para transporte largo."));
             camionRepository.save(new Camion("Volvo", "FH16", 2021, 150.0, true, "Camión con capacidad para 40 toneladas."));
+            camionRepository.save(new Camion("Scania", "R450", 2022, 180.0, false, "Camión con capacidad para 50 toneladas."));
         }
 
         // Verificamos si ya existen alquileres, para evitar duplicados

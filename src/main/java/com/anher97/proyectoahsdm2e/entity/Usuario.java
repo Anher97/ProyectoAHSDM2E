@@ -25,18 +25,18 @@ public class Usuario {
     @Column(name = "email", nullable = false, unique = true)
     private String email;
 
-    @Column(name = "contrasena", nullable = false)
-    private String contrasena;
+    @Column(name = "password", nullable = false)
+    private String password;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "rol", nullable = false)
     private Rol rol;
 
     // Constructor sin idUsuario
-    public Usuario(String nombre, String email, String contrasena, Rol rol) {
+    public Usuario(String nombre, String email, String password, Rol rol) {
         this.nombre = nombre;
         this.email = email;
-        this.contrasena = contrasena;
+        this.password = password;
         this.rol = rol;
     }
 

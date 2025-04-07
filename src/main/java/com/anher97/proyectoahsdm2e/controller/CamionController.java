@@ -7,7 +7,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping("/camiones")
+@RequestMapping("/api/camiones")
 public class CamionController {
 
     private final CamionService camionService;
@@ -36,5 +36,12 @@ public class CamionController {
     public ResponseEntity<Void> deleteCamion(@PathVariable int id) {
         camionService.deleteCamion(id);
         return ResponseEntity.noContent().build();
+    }
+
+    // Obtener lista de camiones
+    @GetMapping
+    public ResponseEntity<Iterable<Camion>> getAllCamiones() {
+        Iterable<Camion> camiones = camionService.getAllCamiones();
+        return ResponseEntity.ok(camiones);
     }
 }
