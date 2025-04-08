@@ -18,20 +18,20 @@ public class CustomUserDetailsService implements UserDetailsService {
     private UsuarioRepository usuarioRepository;
 
     @Override
-    public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
+    public UserDetails loadUserByUsername(String apodo) throws UsernameNotFoundException {
         // Primero intentamos buscar el usuario por email
-        Optional<Usuario> usuarioOpt = usuarioRepository.findByEmail(username);
+        Optional<Usuario> usuarioOpt = usuarioRepository.findByEmail(apodo);
 
         if (usuarioOpt.isEmpty()) {
-            // Si no encontramos por email, buscamos por nombre
-            usuarioOpt = usuarioRepository.findByNombre(username);
+            // Si no encontramos por email, buscamos por apodo
+            usuarioOpt = usuarioRepository.findByApodo(apodo);
         }
 
         Usuario usuario = usuarioOpt.orElseThrow(() -> new UsernameNotFoundException("Usuario no encontrado"));
 
         // Aquí construimos el objeto UserDetails
         return User.builder()
-                .username(usuario.getEmail())  // Usamos el email como username
+                .username(usuario.getApodo())  // Usamos el email como username
                 .password(usuario.getPassword())  // Contraseña codificada
                 .roles(usuario.getRol().name())  // Rol (como String)
                 .build();

@@ -2,6 +2,7 @@
 import {createRouter, createWebHistory} from 'vue-router';
 import Usuario from '../views/Usuario.vue';
 import Camion from '../views/Camion.vue';
+import Login from "@/views/Login.vue";
 
 const routes = [
     {
@@ -14,6 +15,12 @@ const routes = [
         component: Camion,
         name: 'Camiones'
     },
+    {
+        path: '/login',
+        component: Login,
+        name: 'Login'
+    }
+
 ];
 
 const router = createRouter({

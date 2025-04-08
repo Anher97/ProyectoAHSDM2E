@@ -19,8 +19,14 @@ public class Usuario {
     @Column(name = "id_usuario")
     private int idUsuario;
 
+    @Column(name = "apodo", nullable = false)
+    private String apodo;
+
     @Column(name = "nombre", nullable = false)
     private String nombre;
+
+    @Column(name = "apellido", nullable = false)
+    private String apellido;
 
     @Column(name = "email", nullable = false, unique = true)
     private String email;
@@ -33,8 +39,10 @@ public class Usuario {
     private Rol rol;
 
     // Constructor sin idUsuario
-    public Usuario(String nombre, String email, String password, Rol rol) {
+    public Usuario(String apodo, String nombre,String apellido, String email, String password, Rol rol) {
+        this.apodo = apodo;
         this.nombre = nombre;
+        this.apellido = apellido;
         this.email = email;
         this.password = password;
         this.rol = rol;

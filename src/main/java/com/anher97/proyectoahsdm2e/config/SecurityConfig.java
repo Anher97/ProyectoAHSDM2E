@@ -13,8 +13,6 @@ import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
-import static org.springframework.security.config.Customizer.withDefaults;
-
 @Configuration
 @EnableWebSecurity
 public class SecurityConfig {
@@ -27,33 +25,46 @@ public class SecurityConfig {
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
-        // Configurar CORS
         http.cors(cors -> cors.configurationSource(corsConfigurationSource()))
                 .authorizeHttpRequests(authz -> authz
                         // Rutas públicas
-                        .requestMatchers("/api/users/register").permitAll()  // Registro público
-                        .requestMatchers("/api/public/**").permitAll()  // Rutas públicas
-                        .requestMatchers("/api/usuarios").permitAll()  // Ruta de usuarios pública
+                        .requestMatchers("/api/users/register").permitAll()
+                        .requestMatchers("/api/public/**").permitAll()
+                        .requestMatchers("/api/usuarios").permitAll()
                         .requestMatchers("/api/camiones").permitAll()
+
+                        // Bloqueo de Swagger UI y sus recursos estáticos
+                        .requestMatchers("/swagger-ui/**").authenticated()
+                        .requestMatchers("/swagger-ui.html").authenticated()
+                        .requestMatchers("/v3/api-docs/**").authenticated()
+                        .requestMatchers("/swagger-resources/**").authenticated()
+                        .requestMatchers("/webjars/springfox-swagger-ui/**").authenticated()
+
                         // Rutas protegidas por roles
                         .requestMatchers("/api/admin/**").hasAuthority("ADMIN")
                         .requestMatchers("/api/user/**").hasAnyAuthority("USER", "ADMIN")
-                        .anyRequest().authenticated()  // Cualquier otra petición requiere autenticación
+                        .anyRequest().authenticated() // Cualquier otra petición requiere autenticación
                 )
                 .formLogin(form -> form
-                        .loginProcessingUrl("/api/login")  // URL del formulario de login
-                        .defaultSuccessUrl("/swagger-ui/index.html", true)  // Redirección en éxito
-                        .permitAll()  // Permite acceso a todos
+                        .loginProcessingUrl("/api/login")
+                        .defaultSuccessUrl("/swagger-ui/index.html", true) // Redirige a Swagger UI después del login
+                        .permitAll()
                 )
-                .logout(withDefaults())  // Logout por defecto
+                .logout(logout -> logout
+                        .logoutUrl("/api/logout")
+                        .logoutSuccessUrl("/api/login")
+                        .clearAuthentication(true)
+                        .invalidateHttpSession(true)
+                        .deleteCookies("JSESSIONID")
+                )
                 .sessionManagement(session -> session
-                        .invalidSessionUrl("/api/login")  // URL en caso de sesión inválida
-                        .maximumSessions(1)  // Limita las sesiones a 1 por usuario
-                        .maxSessionsPreventsLogin(false)  // Evita iniciar una nueva sesión si ya existe una
+                        .invalidSessionUrl("/api/login")
+                        .maximumSessions(1)
+                        .maxSessionsPreventsLogin(false)
                 );
-
         return http.build();
     }
+
 
     @Bean
     public PasswordEncoder passwordEncoder() {
@@ -77,4 +88,5 @@ public class SecurityConfig {
         source.registerCorsConfiguration("/**", corsConfig);  // Configurar CORS para todas las rutas
         return source;
     }
+
 }

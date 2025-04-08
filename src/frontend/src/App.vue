@@ -1,6 +1,7 @@
 <!-- src/App.vue -->
 <template>
   <div id="app">
+    <h1><router-link to="/login">Login</router-link></h1>
     <nav>
       <ul>
         <li><router-link to="/">Usuarios</router-link></li>
