@@ -1,10 +1,13 @@
 package com.anher97.proyectoahsdm2e.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+
+import java.util.List;
 
 @Getter
 @Setter
@@ -38,8 +41,18 @@ public class Usuario {
     @Column(name = "rol", nullable = false)
     private Rol rol;
 
+    // Relación OneToMany con Alquiler
+    @OneToMany(mappedBy = "usuario")
+    @JsonIgnore
+    private List<Alquiler> alquileres;
+
+    @OneToMany(mappedBy = "usuario")
+    @JsonIgnore
+    private List<Valoracion> valoraciones;
+
+
     // Constructor sin idUsuario
-    public Usuario(String apodo, String nombre,String apellido, String email, String password, Rol rol) {
+    public Usuario(String apodo, String nombre, String apellido, String email, String password, Rol rol) {
         this.apodo = apodo;
         this.nombre = nombre;
         this.apellido = apellido;

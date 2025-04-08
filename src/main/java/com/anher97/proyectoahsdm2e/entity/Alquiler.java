@@ -1,5 +1,6 @@
 package com.anher97.proyectoahsdm2e.entity;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -22,11 +23,13 @@ public class Alquiler {
     private int idAlquiler;
 
     @ManyToOne
-    @JoinColumn(name = "id_usuario", nullable = false)
+    @JsonBackReference
+    @JoinColumn(name = "id_usuario", foreignKey = @ForeignKey(name = "fk_alquiler_usuario", foreignKeyDefinition = "FOREIGN KEY (id_usuario) REFERENCES usuarios(id_usuario) ON DELETE SET NULL"))
     private Usuario usuario;
 
     @ManyToOne
-    @JoinColumn(name = "id_camion", nullable = false)
+    @JsonBackReference
+    @JoinColumn(name = "id_camion",foreignKey = @ForeignKey(name = "fk_alquiler_camion", foreignKeyDefinition = "FOREIGN KEY (id_camion) REFERENCES camiones(id_camion) ON DELETE SET NULL"))
     private Camion camion;
 
     @Column(name = "fecha_inicio", nullable = false)

@@ -1,5 +1,6 @@
 package com.anher97.proyectoahsdm2e.config;
 
+import com.anher97.proyectoahsdm2e.exception.CustomAccessDeniedHandler;
 import com.anher97.proyectoahsdm2e.security.CustomUserDetailsService;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -33,15 +34,15 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 @EnableWebSecurity
 public class SecurityConfig {
 
-    private final CustomUserDetailsService userDetailsService;
+    private final CustomAccessDeniedHandler accessDeniedHandler;
 
     /**
      * Constructor que inyecta el servicio personalizado de detalles de usuario.
      *
-     * @param userDetailsService Servicio personalizado para cargar los detalles del usuario.
+     * @param accessDeniedHandler accessDeniedHandler El manejador de acceso denegado personalizado.
      */
-    public SecurityConfig(CustomUserDetailsService userDetailsService) {
-        this.userDetailsService = userDetailsService;
+    public SecurityConfig(CustomAccessDeniedHandler accessDeniedHandler) {
+        this.accessDeniedHandler = accessDeniedHandler;
     }
 
     /**
@@ -65,28 +66,25 @@ public class SecurityConfig {
         http.cors(cors -> cors.configurationSource(corsConfigurationSource()))
                 .csrf(csrf -> csrf
                         .ignoringRequestMatchers(
-                                "/swagger-ui/**",  // Excluir Swagger UI de CSRF
-                                "/v3/api-docs/**",  // Excluir Swagger Docs de CSRF
-                                "/swagger-resources/**",  // Excluir Swagger Resources de CSRF
-                                "/webjars/**",  // Excluir Webjars de CSRF
-                                "/**"  // Excluir todas las solicitudes OPTIONS de CSRF
+                                "/swagger-ui/**",
+                                "/v3/api-docs/**",
+                                "/swagger-resources/**",
+                                "/webjars/**",
+                                "/**"
                         )
                 )
                 .authorizeHttpRequests(authz -> authz
-                        // Rutas públicas
                         .requestMatchers("/login").permitAll()
                         .requestMatchers("/api/public/**").permitAll()
                         .requestMatchers("/api/camiones").permitAll()
                         .requestMatchers("/api/alquileres/").permitAll()
                         .requestMatchers("/api/usuarios").permitAll()
-
-                        // Rutas públicas (Swagger y sus recursos)
                         .requestMatchers("/swagger-ui/**").permitAll()
                         .requestMatchers("/swagger-ui.html").permitAll()
                         .requestMatchers("/v3/api-docs/**").permitAll()
                         .requestMatchers("/swagger-resources/**").permitAll()
                         .requestMatchers("/webjars/**").permitAll()
-
+                        .requestMatchers("/api/usuarios/actual").hasAuthority("ROLE_ADMINISTRADOR")
                         .anyRequest().authenticated() // Requiere autenticación para cualquier otra ruta
                 )
                 .formLogin(form -> form
@@ -94,7 +92,9 @@ public class SecurityConfig {
                         .defaultSuccessUrl("/swagger-ui/index.html", true) // Redirige a Swagger UI después del login
                         .permitAll()
                 )
-                .exceptionHandling(exception -> exception.accessDeniedPage("/access-denied"))
+                .exceptionHandling(exceptions -> exceptions
+                        .accessDeniedHandler(accessDeniedHandler)
+                )
                 .logout(logout -> logout
                         .logoutUrl("/logout")
                         .logoutSuccessUrl("/login")
@@ -109,6 +109,7 @@ public class SecurityConfig {
                 );
         return http.build();
     }
+
 
     /**
      * Define el codificador de contraseñas que se utilizará para el manejo seguro de las contraseñas de los usuarios.
@@ -148,12 +149,7 @@ public class SecurityConfig {
      */
     @Bean
     public UrlBasedCorsConfigurationSource corsConfigurationSource() {
-        CorsConfiguration corsConfig = new CorsConfiguration();
-        corsConfig.addAllowedOrigin("http://localhost:5173"); // Origen de tu frontend
-        corsConfig.addAllowedOrigin("http://localhost:8080"); // Origen de Swagger UI (ajusta esto según tu configuración)
-        corsConfig.addAllowedMethod("*"); // Permite todos los métodos (GET, POST, etc.)
-        corsConfig.addAllowedHeader("*"); // Permite todos los encabezados
-        corsConfig.setAllowCredentials(true); // Permite el uso de cookies y credenciales
+        CorsConfiguration corsConfig = getCorsConfiguration();
 
         // Configuración de CORS para todas las rutas
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
@@ -163,5 +159,15 @@ public class SecurityConfig {
         source.registerCorsConfiguration("/webjars/**", corsConfig);  // CORS para Webjars
 
         return source;
+    }
+
+    private static CorsConfiguration getCorsConfiguration() {
+        CorsConfiguration corsConfig = new CorsConfiguration();
+        corsConfig.addAllowedOrigin("http://localhost:5173"); // Origen de tu frontend
+        corsConfig.addAllowedOrigin("http://localhost:8080"); // Origen de Swagger UI (ajusta esto según tu configuración)
+        corsConfig.addAllowedMethod("*"); // Permite todos los métodos (GET, POST, etc.)
+        corsConfig.addAllowedHeader("*"); // Permite todos los encabezados
+        corsConfig.setAllowCredentials(true); // Permite el uso de cookies y credenciales
+        return corsConfig;
     }
 }

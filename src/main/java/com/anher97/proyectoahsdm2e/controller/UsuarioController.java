@@ -209,7 +209,7 @@ public class UsuarioController {
             description = "Este método permite obtener el usuario actualmente autenticado en el sistema.",
             responses = {
                     @ApiResponse(responseCode = "200", description = "Usuario encontrado"),
-                    @ApiResponse(responseCode = "404", description = "Usuario no encontrado")
+                    @ApiResponse(responseCode = "403", description = "Acceso denegado")
             }
     )
     public ResponseEntity<Usuario> getUsuarioActual(Authentication authentication) {

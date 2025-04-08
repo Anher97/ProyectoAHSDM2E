@@ -28,7 +28,7 @@ class UsuarioControllerTest {
     @BeforeEach
     void setUp() {
         MockitoAnnotations.openMocks(this);
-        usuario = new Usuario(1, "Prueba", "Prueba" ,"Prueba", "juan@email.com", "password", Usuario.Rol.ROLE_CLIENTE);
+        usuario = new Usuario(1, "Prueba", "Prueba" ,"Prueba", "juan@email.com", "password", Usuario.Rol.ROLE_CLIENTE, null, null);
     }
 
     @Test
@@ -84,7 +84,7 @@ class UsuarioControllerTest {
     @Test
     void testCreateUsuario() {
         // Arrange
-        Usuario nuevoUsuario = new Usuario(1, "Prueba", "Prueba" ,"Prueba", "juan@email.com", "password", Usuario.Rol.ROLE_CLIENTE);
+        Usuario nuevoUsuario = new Usuario(1, "Prueba", "Prueba" ,"Prueba", "juan@email.com", "password", Usuario.Rol.ROLE_CLIENTE, null, null);
         when(usuarioService.saveUsuario(nuevoUsuario)).thenReturn(nuevoUsuario);
 
         // Act
