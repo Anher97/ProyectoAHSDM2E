@@ -2,6 +2,10 @@ package com.anher97.proyectoahsdm2e.controller;
 
 import com.anher97.proyectoahsdm2e.entity.Valoracion;
 import com.anher97.proyectoahsdm2e.service.ValoracionService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -9,8 +13,16 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+/**
+ * Controlador encargado de manejar las peticiones relacionadas con las valoraciones de los camiones.
+ * Proporciona métodos para crear valoraciones y obtener todas las valoraciones de un camión.
+ * <p>
+ * Todos los métodos de este controlador manejan excepciones y devuelven respuestas HTTP adecuadas.
+ * </p>
+ */
 @RestController
 @RequestMapping("/api/valoraciones")
+@Tag(name = "Valoraciones", description = "Operaciones relacionadas con las valoraciones de los camiones")
 public class ValoracionController {
 
     private final ValoracionService valoracionService;
@@ -20,12 +32,34 @@ public class ValoracionController {
         this.valoracionService = valoracionService;
     }
 
-    // Crear una nueva valoración
+    /**
+     * Crea una nueva valoración para un camión.
+     * <p>
+     * Este método permite a un usuario crear una nueva valoración para un camión, incluyendo una puntuación
+     * y un comentario. Si la valoración es válida, se devuelve con el estado HTTP 201 (creado).
+     * </p>
+     *
+     * @param camionId El ID del camión que se está valorando.
+     * @param usuarioId El ID del usuario que realiza la valoración.
+     * @param comentario El comentario del usuario sobre el camión.
+     * @param puntuacion La puntuación otorgada al camión (por ejemplo, de 1 a 5).
+     * @return {@link ResponseEntity} con la nueva valoración creada o un error si no es válida.
+     */
     @PostMapping
-    public ResponseEntity<Valoracion> crearValoracion(@RequestParam("camionId") int camionId,
-                                                      @RequestParam("usuarioId") int usuarioId,
-                                                      @RequestParam("comentario") String comentario,
-                                                      @RequestParam("puntuacion") int puntuacion) {
+    @Operation(
+            summary = "Crear una nueva valoración",
+            description = "Permite a un usuario crear una valoración para un camión, incluyendo una puntuación y un comentario.",
+            responses = {
+                    @ApiResponse(responseCode = "201", description = "Valoración creada exitosamente"),
+                    @ApiResponse(responseCode = "400", description = "Solicitud incorrecta o datos no válidos")
+            }
+    )
+    public ResponseEntity<Valoracion> crearValoracion(
+            @RequestParam @Parameter(description = "ID del camión que se va a valorar") int camionId,
+            @RequestParam @Parameter(description = "ID del usuario que realiza la valoración") int usuarioId,
+            @RequestParam @Parameter(description = "Comentario sobre el camión") String comentario,
+            @RequestParam @Parameter(description = "Puntuación otorgada al camión (por ejemplo, de 1 a 5)") int puntuacion) {
+
         try {
             Valoracion nuevaValoracion = valoracionService.crearValoracion(camionId, usuarioId, comentario, puntuacion);
             return new ResponseEntity<>(nuevaValoracion, HttpStatus.CREATED);
@@ -34,9 +68,28 @@ public class ValoracionController {
         }
     }
 
-    // Obtener todas las valoraciones de un camión
+    /**
+     * Obtiene todas las valoraciones de un camión dado su ID.
+     * <p>
+     * Este método devuelve una lista de todas las valoraciones realizadas para un camión en particular.
+     * Si no se encuentran valoraciones, devuelve un error 404.
+     * </p>
+     *
+     * @param camionId El ID del camión para el cual se desean obtener las valoraciones.
+     * @return {@link ResponseEntity} con una lista de valoraciones o un error si no se encuentran valoraciones.
+     */
     @GetMapping("/camion/{camionId}")
-    public ResponseEntity<List<Valoracion>> obtenerValoracionesDeCamion(@PathVariable("camionId") int camionId) {
+    @Operation(
+            summary = "Obtener todas las valoraciones de un camión",
+            description = "Permite obtener todas las valoraciones realizadas para un camión dado su ID.",
+            responses = {
+                    @ApiResponse(responseCode = "200", description = "Valoraciones obtenidas correctamente"),
+                    @ApiResponse(responseCode = "404", description = "No se encontraron valoraciones para este camión")
+            }
+    )
+    public ResponseEntity<List<Valoracion>> obtenerValoracionesDeCamion(
+            @PathVariable @Parameter(description = "ID del camión para obtener sus valoraciones") int camionId) {
+
         List<Valoracion> valoraciones = valoracionService.obtenerValoracionesDeCamion(camionId);
         if (valoraciones.isEmpty()) {
             return new ResponseEntity<>(HttpStatus.NOT_FOUND);

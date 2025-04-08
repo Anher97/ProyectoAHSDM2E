@@ -4,7 +4,7 @@
     <form @submit.prevent="login">
       <div>
         <label for="apodo">Username:</label>
-        <input type="apodo" id="apodo" v-model="apodo" required />
+        <input type="text" id="apodo" v-model="apodo" required />
       </div>
       <div>
         <label for="password">Password:</label>
@@ -16,6 +16,8 @@
 </template>
 
 <script>
+import axios from 'axios';
+
 export default {
   data() {
     return {
@@ -26,16 +28,19 @@ export default {
   methods: {
     async login() {
       try {
-        const response = await this.$http.post('http://localhost:8080/api/login', {
+        // Enviar las credenciales al backend
+        const response = await axios.post('http://localhost:8080/api/login', {
           username: this.apodo,
           password: this.password
-        });
-        // Si la autenticación es exitosa, guarda el token en el almacenamiento local
-        localStorage.setItem('authToken', response.data.token);
-        console.log('Token:', response.data.token);
-        this.$router.push('/');  // Redirige a la página principal después de loguearse
+        }, { withCredentials: true });
+
+        // Si la autenticación es exitosa, redirige al usuario
+        console.log(response); // Esto te ayudará a verificar la respuesta
+        this.$router.push('/');  // Redirige a la página principal o alguna otra vista
+
       } catch (error) {
-        alert('Login failed: ' + error.response.data.message);
+        console.error('Login failed:', error); // Manejo de errores
+        alert('Login failed: ' + (error.response ? error.response.data.message : error.message));
       }
     }
   }

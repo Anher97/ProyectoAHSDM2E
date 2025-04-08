@@ -15,6 +15,12 @@ import org.springframework.stereotype.Component;
 
 import java.time.LocalDate;
 
+/**
+ * Componente encargado de inicializar los datos de la base de datos al arrancar la aplicación.
+ * Implementa la interfaz {@link CommandLineRunner} para ejecutar código de inicialización
+ * cuando la aplicación arranca. Este componente crea usuarios, camiones, alquileres y valoraciones
+ * en la base de datos si no existen previamente.
+ */
 @Component
 public class DataInitializer implements CommandLineRunner {
 
@@ -24,9 +30,16 @@ public class DataInitializer implements CommandLineRunner {
     private final ValoracionRepository valoracionRepository;
 
     @Autowired
-    private PasswordEncoder passwordEncoder; // Inyectamos el PasswordEncoder
+    private PasswordEncoder passwordEncoder; // Inyectamos el PasswordEncoder para codificar contraseñas
 
-    // Inyectamos los repositorios en el constructor
+    /**
+     * Constructor que inyecta los repositorios necesarios para la inicialización de datos.
+     *
+     * @param usuarioRepository Repositorio para acceder a la entidad {@link Usuario}.
+     * @param camionRepository Repositorio para acceder a la entidad {@link Camion}.
+     * @param alquilerRepository Repositorio para acceder a la entidad {@link Alquiler}.
+     * @param valoracionRepository Repositorio para acceder a la entidad {@link Valoracion}.
+     */
     public DataInitializer(UsuarioRepository usuarioRepository, CamionRepository camionRepository, AlquilerRepository alquilerRepository, ValoracionRepository valoracionRepository) {
         this.usuarioRepository = usuarioRepository;
         this.camionRepository = camionRepository;
@@ -34,28 +47,36 @@ public class DataInitializer implements CommandLineRunner {
         this.valoracionRepository = valoracionRepository;
     }
 
+    /**
+     * Método que se ejecuta al iniciar la aplicación. Este método inicializa los datos
+     * de la base de datos si no existen previamente, evitando la duplicación de registros.
+     * Se crean usuarios, camiones, alquileres y valoraciones con datos de prueba.
+     *
+     * @param args Argumentos de línea de comandos (no utilizados en este caso).
+     * @throws Exception Si ocurre un error durante la inicialización.
+     */
     @Override
     public void run(String... args) throws Exception {
-        // Verificamos si ya existen usuarios, para evitar duplicados
+        // Verificar si ya existen usuarios, para evitar duplicados
         if (usuarioRepository.count() == 0) {
-            // Crear usuarios y guardarlos
-            usuarioRepository.save(new Usuario("JPerez", "Juan","Pérez", "juan.perez@correo.com", passwordEncoder.encode("12345"), Usuario.Rol.CLIENTE));
-            usuarioRepository.save(new Usuario("AGarcia", "Ana", "García", "ana.garcia@correo.com", passwordEncoder.encode("12345"), Usuario.Rol.CLIENTE));
-            usuarioRepository.save(new Usuario("PRodriguez","Pedro"," Rodríguez", "pedro.rodriguez@correo.com", passwordEncoder.encode("12345"), Usuario.Rol.ADMINISTRADOR));
-            usuarioRepository.save(new Usuario("LRodriguez","Luis"," Rodríguez", "luis.rodriguez@correo.com", passwordEncoder.encode("12345"), Usuario.Rol.EMPLEADO));
+            // Crear usuarios de prueba y guardarlos
+            usuarioRepository.save(new Usuario("JPerez", "Juan","Pérez", "juan.perez@correo.com", passwordEncoder.encode("12345"), Usuario.Rol.ROLE_CLIENTE));
+            usuarioRepository.save(new Usuario("AGarcia", "Ana", "García", "ana.garcia@correo.com", passwordEncoder.encode("12345"), Usuario.Rol.ROLE_CLIENTE));
+            usuarioRepository.save(new Usuario("PRodriguez","Pedro"," Rodríguez", "pedro.rodriguez@correo.com", passwordEncoder.encode("12345"), Usuario.Rol.ROLE_ADMINISTRADOR));
+            usuarioRepository.save(new Usuario("LRodriguez","Luis"," Rodríguez", "luis.rodriguez@correo.com", passwordEncoder.encode("12345"), Usuario.Rol.ROLE_EMPLEADO));
         }
 
-        // Verificamos si ya existen camiones, para evitar duplicados
+        // Verificar si ya existen camiones, para evitar duplicados
         if (camionRepository.count() == 0) {
-            // Insertar camiones
+            // Insertar camiones de prueba
             camionRepository.save(new Camion("Mercedes", "Actros", 2020, 120.0, true, "Camión de carga pesada, ideal para transporte largo."));
             camionRepository.save(new Camion("Volvo", "FH16", 2021, 150.0, true, "Camión con capacidad para 40 toneladas."));
             camionRepository.save(new Camion("Scania", "R450", 2022, 180.0, false, "Camión con capacidad para 50 toneladas."));
         }
 
-        // Verificamos si ya existen alquileres, para evitar duplicados
+        // Verificar si ya existen alquileres, para evitar duplicados
         if (alquilerRepository.count() == 0) {
-            // Insertar alquileres
+            // Insertar alquileres de prueba
             alquilerRepository.save(new Alquiler(
                     usuarioRepository.findById(1).orElse(null), // Obtener el usuario por id
                     camionRepository.findById(1).orElse(null), // Obtener el camión por id
@@ -74,21 +95,19 @@ public class DataInitializer implements CommandLineRunner {
                     Alquiler.Estado.PENDIENTE  // Usar el enum Estado
             ));
         }
-        // Verificamos si ya existen valoraciones, para evitar duplicados
+
+        // Verificar si ya existen valoraciones, para evitar duplicados
         if (valoracionRepository.count() == 0) {
-            valoracionRepository.save( new Valoracion(
-                    camionRepository.findById(1).orElse(null),
-                    // Obtener el camión por id
-                    usuarioRepository.findById(1).orElse(null),
-                    // Obtener el usuario por id
+            // Insertar valoraciones de prueba
+            valoracionRepository.save(new Valoracion(
+                    camionRepository.findById(1).orElse(null), // Obtener el camión por id
+                    usuarioRepository.findById(1).orElse(null), // Obtener el usuario por id
                     "Muy buen camión, cómodo y eficiente.",
                     4
             ));
-            valoracionRepository.save( new Valoracion(
-                    camionRepository.findById(2).orElse(null),
-                    // Obtener el camión por id
-                    usuarioRepository.findById(2).orElse(null),
-                    // Obtener el usuario por id
+            valoracionRepository.save(new Valoracion(
+                    camionRepository.findById(2).orElse(null), // Obtener el camión por id
+                    usuarioRepository.findById(2).orElse(null), // Obtener el usuario por id
                     "Excelente camión, excelente servicio.",
                     5
             ));
