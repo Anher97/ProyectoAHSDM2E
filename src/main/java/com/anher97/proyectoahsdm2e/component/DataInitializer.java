@@ -8,7 +8,9 @@ import com.anher97.proyectoahsdm2e.repository.AlquilerRepository;
 import com.anher97.proyectoahsdm2e.repository.CamionRepository;
 import com.anher97.proyectoahsdm2e.repository.UsuarioRepository;
 import com.anher97.proyectoahsdm2e.repository.ValoracionRepository;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDate;
@@ -20,6 +22,9 @@ public class DataInitializer implements CommandLineRunner {
     private final CamionRepository camionRepository;
     private final AlquilerRepository alquilerRepository;
     private final ValoracionRepository valoracionRepository;
+
+    @Autowired
+    private PasswordEncoder passwordEncoder; // Inyectamos el PasswordEncoder
 
     // Inyectamos los repositorios en el constructor
     public DataInitializer(UsuarioRepository usuarioRepository, CamionRepository camionRepository, AlquilerRepository alquilerRepository, ValoracionRepository valoracionRepository) {
@@ -34,10 +39,10 @@ public class DataInitializer implements CommandLineRunner {
         // Verificamos si ya existen usuarios, para evitar duplicados
         if (usuarioRepository.count() == 0) {
             // Crear usuarios y guardarlos
-            usuarioRepository.save(new Usuario("Juan Pérez", "juan.perez@correo.com", "12345", Usuario.Rol.CLIENTE));
-            usuarioRepository.save(new Usuario("Ana García", "ana.garcia@correo.com", "12345", Usuario.Rol.CLIENTE));
-            usuarioRepository.save(new Usuario("Pedro Rodríguez", "pedro.rodriguez@correo.com", "12345", Usuario.Rol.ADMINISTRADOR));
-            usuarioRepository.save(new Usuario("Luis Rodríguez", "luis.rodriguez@correo.com", "12345", Usuario.Rol.EMPLEADO));
+            usuarioRepository.save(new Usuario("Juan Pérez", "juan.perez@correo.com", passwordEncoder.encode("12345"), Usuario.Rol.CLIENTE));
+            usuarioRepository.save(new Usuario("Ana García", "ana.garcia@correo.com", passwordEncoder.encode("12345"), Usuario.Rol.CLIENTE));
+            usuarioRepository.save(new Usuario("Pedro Rodríguez", "pedro.rodriguez@correo.com", passwordEncoder.encode("12345"), Usuario.Rol.ADMINISTRADOR));
+            usuarioRepository.save(new Usuario("Luis Rodríguez", "luis.rodriguez@correo.com", passwordEncoder.encode("12345"), Usuario.Rol.EMPLEADO));
         }
 
         // Verificamos si ya existen camiones, para evitar duplicados
