@@ -63,6 +63,6 @@ public class Usuario {
 
     // Enum para los roles
     public enum Rol {
-        ROLE_EMPLEADO, ROLE_CLIENTE, ROLE_ADMINISTRADOR
+        EMPLEADO, CLIENTE, ADMINISTRADOR
     }
 }

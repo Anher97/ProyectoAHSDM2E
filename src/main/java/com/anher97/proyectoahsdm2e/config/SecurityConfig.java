@@ -74,17 +74,26 @@ public class SecurityConfig {
                         )
                 )
                 .authorizeHttpRequests(authz -> authz
+
+
                         .requestMatchers("/login").permitAll()
                         .requestMatchers("/api/public/**").permitAll()
                         .requestMatchers("/api/camiones").permitAll()
                         .requestMatchers("/api/alquileres/").permitAll()
                         .requestMatchers("/api/usuarios").permitAll()
+
+                        // Rutas de Swagger
                         .requestMatchers("/swagger-ui/**").permitAll()
                         .requestMatchers("/swagger-ui.html").permitAll()
                         .requestMatchers("/v3/api-docs/**").permitAll()
                         .requestMatchers("/swagger-resources/**").permitAll()
                         .requestMatchers("/webjars/**").permitAll()
-                        .requestMatchers("/api/usuarios/actual").hasAuthority("ROLE_ADMINISTRADOR")
+
+                        // Rutas que requieren roles
+
+                        .requestMatchers("/api/usuarios/actual").hasRole("ADMINISTRADOR")
+                        .requestMatchers("/api/usuarios/actual").hasRole("EMPLEADO")
+
                         .anyRequest().authenticated() // Requiere autenticación para cualquier otra ruta
                 )
                 .formLogin(form -> form

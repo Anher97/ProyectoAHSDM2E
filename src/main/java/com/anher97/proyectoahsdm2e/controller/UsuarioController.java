@@ -202,7 +202,7 @@ public class UsuarioController {
      * @param authentication El objeto de autenticación que contiene la información del usuario logueado.
      * @return {@link ResponseEntity} con el usuario actual o HTTP 404 si el usuario no se encuentra.
      */
-    @PreAuthorize("hasAuthority('ROLE_ADMINISTRADOR')")
+    @PreAuthorize("hasRole('ADMINISTRADOR') or hasRole('USUARIO')")
     @GetMapping("/actual")
     @Operation(
             summary = "Obtener el usuario autenticado",

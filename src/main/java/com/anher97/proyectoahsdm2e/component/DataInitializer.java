@@ -60,10 +60,10 @@ public class DataInitializer implements CommandLineRunner {
         // Verificar si ya existen usuarios, para evitar duplicados
         if (usuarioRepository.count() == 0) {
             // Crear usuarios de prueba y guardarlos
-            usuarioRepository.save(new Usuario("JPerez", "Juan","Pérez", "juan.perez@correo.com", passwordEncoder.encode("12345"), Usuario.Rol.ROLE_CLIENTE));
-            usuarioRepository.save(new Usuario("AGarcia", "Ana", "García", "ana.garcia@correo.com", passwordEncoder.encode("12345"), Usuario.Rol.ROLE_CLIENTE));
-            usuarioRepository.save(new Usuario("PRodriguez","Pedro"," Rodríguez", "pedro.rodriguez@correo.com", passwordEncoder.encode("12345"), Usuario.Rol.ROLE_ADMINISTRADOR));
-            usuarioRepository.save(new Usuario("LRodriguez","Luis"," Rodríguez", "luis.rodriguez@correo.com", passwordEncoder.encode("12345"), Usuario.Rol.ROLE_EMPLEADO));
+            usuarioRepository.save(new Usuario("Cliente1", "Juan","Pérez", "juan.perez@correo.com", passwordEncoder.encode("12345"), Usuario.Rol.CLIENTE));
+            usuarioRepository.save(new Usuario("Cliente2", "Ana", "García", "ana.garcia@correo.com", passwordEncoder.encode("12345"), Usuario.Rol.CLIENTE));
+            usuarioRepository.save(new Usuario("Admin","Pedro"," Rodríguez", "pedro.rodriguez@correo.com", passwordEncoder.encode("12345"), Usuario.Rol.ADMINISTRADOR));
+            usuarioRepository.save(new Usuario("Empleado","Luis"," Rodríguez", "luis.rodriguez@correo.com", passwordEncoder.encode("12345"), Usuario.Rol.EMPLEADO));
         }
 
         // Verificar si ya existen camiones, para evitar duplicados
