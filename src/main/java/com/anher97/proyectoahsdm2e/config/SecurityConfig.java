@@ -80,12 +80,11 @@ public class SecurityConfig {
                 )
                 .authorizeHttpRequests(authz -> authz
 
-
                         .requestMatchers("/login").permitAll()
                         .requestMatchers("/api/public/**").permitAll()
                         .requestMatchers("/api/camiones").permitAll()
                         .requestMatchers("/api/alquileres/").permitAll()
-                        .requestMatchers("/api/usuarios").permitAll()
+                        .requestMatchers("/api/usuarios/**").permitAll()
 
                         // Rutas de Swagger
                         .requestMatchers("/swagger-ui/**").permitAll()
@@ -166,7 +165,15 @@ public class SecurityConfig {
         CorsConfiguration corsConfig = getCorsConfiguration();
 
         // Configuración de CORS para todas las rutas
+
+
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+
+        // ✅ REGISTRA todas las rutas necesarias:
+        source.registerCorsConfiguration("/api/**", corsConfig); // <-- ESTA FALTABA
+        // ⛔ Falta esto:
+        source.registerCorsConfiguration("/login", corsConfig);
+        source.registerCorsConfiguration("/logout", corsConfig); // <-- opcional pero útil
         source.registerCorsConfiguration("/swagger-ui/**", corsConfig);  // CORS para Swagger UI
         source.registerCorsConfiguration("/v3/api-docs/**", corsConfig);  // CORS para Swagger Docs
         source.registerCorsConfiguration("/swagger-resources/**", corsConfig);  // CORS para Swagger Resources
