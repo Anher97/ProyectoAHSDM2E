@@ -72,8 +72,21 @@ public class UsuarioService {
      * @return El usuario guardado o actualizado.
      */
     public Usuario saveUsuario(Usuario usuario) {
+        // Verificar si ya existe un usuario activo con el mismo email
+        boolean emailEnUso = usuarioRepository.findByEmailAndBorradoFalse(usuario.getEmail()).isPresent();
+        if (emailEnUso) {
+            throw new IllegalArgumentException("El email ya está en uso por otro usuario activo.");
+        }
+
+        // Verificar si ya existe un usuario activo con el mismo apodo
+        boolean apodoEnUso = usuarioRepository.findByApodoAndBorradoFalse(usuario.getApodo()).isPresent();
+        if (apodoEnUso) {
+            throw new IllegalArgumentException("El apodo ya está en uso por otro usuario activo.");
+        }
+
         return usuarioRepository.save(usuario);
     }
+
 
     /**
      * Elimina de forma lógica un usuario del repositorio por su ID.
@@ -183,6 +196,18 @@ public class UsuarioService {
                 return null;
             }
 
+            // Validar si el nuevo email ya está en uso por otro usuario activo
+            Optional<Usuario> emailUsuario = usuarioRepository.findByEmailAndBorradoFalse(nuevosDatos.getEmail());
+            if (emailUsuario.isPresent() && emailUsuario.get().getIdUsuario() != id) {
+                throw new IllegalArgumentException("El email ya está en uso por otro usuario.");
+            }
+
+            // Validar si el nuevo apodo ya está en uso por otro usuario activo
+            Optional<Usuario> apodoUsuario = usuarioRepository.findByApodoAndBorradoFalse(nuevosDatos.getApodo());
+            if (apodoUsuario.isPresent() && apodoUsuario.get().getIdUsuario() != id) {
+                throw new IllegalArgumentException("El apodo ya está en uso por otro usuario.");
+            }
+
             existente.setNombre(nuevosDatos.getNombre());
             existente.setApellido(nuevosDatos.getApellido());
             existente.setPassword(nuevosDatos.getPassword());
@@ -194,6 +219,14 @@ public class UsuarioService {
         }
 
         return null;
+    }
+
+    public boolean existsByEmail(String email) {
+        return usuarioRepository.findByEmailAndBorradoFalse(email).isPresent();
+    }
+
+    public boolean existsByApodo(String apodo) {
+        return usuarioRepository.findByApodoAndBorradoFalse(apodo).isPresent();
     }
 
 }

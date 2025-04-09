@@ -3,14 +3,12 @@ package com.anher97.proyectoahsdm2e.validator;
 import jakarta.validation.Constraint;
 import jakarta.validation.Payload;
 
-import java.lang.annotation.ElementType;
-import java.lang.annotation.Retention;
-import java.lang.annotation.RetentionPolicy;
-import java.lang.annotation.Target;
+import java.lang.annotation.*;
 
 @Target({ElementType.FIELD})
 @Retention(RetentionPolicy.RUNTIME)
 @Constraint(validatedBy = UniqueApodoValidator.class)
+@Documented
 public @interface UniqueApodo {
     String message() default "El apodo ya está en uso";
     Class<?>[] groups() default {};

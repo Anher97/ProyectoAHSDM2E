@@ -13,7 +13,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -29,7 +28,6 @@ import java.util.Optional;
  * </p>
  */
 @RestController
-@Validated
 @RequestMapping("/api/usuarios")
 @Tag(name = "Usuarios", description = "API para gestionar los usuarios del sistema")
 public class UsuarioController {
@@ -55,11 +53,17 @@ public class UsuarioController {
                     @ApiResponse(responseCode = "400", description = "Solicitud incorrecta")
             }
     )
-    public ResponseEntity<Usuario> createUsuario(@Valid @RequestBody @Parameter(description = "Datos del usuario a crear") Usuario usuario) {
+    public ResponseEntity<?> createUsuario(@RequestBody @Parameter(description = "Datos del usuario a crear") Usuario usuario) {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         String loggedInUser = authentication.getName();
         authentication.getAuthorities().forEach(authority -> System.out.println("Rol: " + authority.getAuthority()));
 
+        if (usuarioService.existsByEmail(usuario.getEmail())) {
+            return ResponseEntity.badRequest().body(Map.of("message", "El email ya está en uso."));
+        }
+        if (usuarioService.existsByApodo(usuario.getApodo())) {
+            return ResponseEntity.badRequest().body(Map.of("message", "El apodo ya está en uso."));
+        }
         Usuario newUsuario = usuarioService.saveUsuario(usuario);
         System.out.println("Usuario logueado: " + loggedInUser);
         return new ResponseEntity<>(newUsuario, HttpStatus.CREATED);

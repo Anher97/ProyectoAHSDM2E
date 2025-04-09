@@ -89,7 +89,7 @@ class UsuarioControllerTest {
         when(usuarioService.saveUsuario(nuevoUsuario)).thenReturn(nuevoUsuario);
 
         // Act
-        ResponseEntity<Usuario> response = usuarioController.createUsuario(nuevoUsuario);
+        ResponseEntity<Usuario> response = (ResponseEntity<Usuario>) usuarioController.createUsuario(nuevoUsuario);
 
         // Assert
         assertEquals(HttpStatus.CREATED, response.getStatusCode());
