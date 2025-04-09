@@ -24,7 +24,6 @@ public class Usuario {
     private int idUsuario;
 
     @NotBlank
-    @UniqueApodo
     @Column(name = "apodo", nullable = false)
     private String apodo;
 
@@ -36,7 +35,6 @@ public class Usuario {
     @Column(name = "apellido", nullable = false)
     private String apellido;
 
-    @UniqueEmail
     @Email
     @NotBlank
     @Column(name = "email", nullable = false)

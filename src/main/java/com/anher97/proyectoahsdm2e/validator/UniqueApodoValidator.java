@@ -17,7 +17,7 @@ public class UniqueApodoValidator implements ConstraintValidator<UniqueApodo, St
         System.out.println("Validando apodo único" + apodo);
         if (apodo == null || apodo.isBlank()) return true;
 
-        return usuarioRepository.findByApodoAndBorradoFalse(apodo).isEmpty();
+        return usuarioRepository.findAllByApodoAndBorradoFalse(apodo).isEmpty();
     }
 }
 

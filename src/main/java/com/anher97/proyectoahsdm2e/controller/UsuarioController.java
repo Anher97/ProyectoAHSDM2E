@@ -1,6 +1,8 @@
 package com.anher97.proyectoahsdm2e.controller;
 
+import com.anher97.proyectoahsdm2e.dto.UsuarioDTO;
 import com.anher97.proyectoahsdm2e.entity.Usuario;
+import com.anher97.proyectoahsdm2e.exception.RegistroBorradoException;
 import com.anher97.proyectoahsdm2e.service.UsuarioService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -41,7 +43,7 @@ public class UsuarioController {
      * Si la creación es exitosa, se retorna el usuario con un código de estado HTTP 201 (Created).
      * </p>
      *
-     * @param usuario El objeto {@link Usuario} que se desea crear.
+     * @param usuarioDTO El objeto {@link Usuario} que se desea crear.
      * @return {@link ResponseEntity} con el usuario creado y el código de estado HTTP 201.
      */
     @PostMapping("/crear")
@@ -53,21 +55,18 @@ public class UsuarioController {
                     @ApiResponse(responseCode = "400", description = "Solicitud incorrecta")
             }
     )
-    public ResponseEntity<?> createUsuario(@RequestBody @Parameter(description = "Datos del usuario a crear") Usuario usuario) {
+    public ResponseEntity<?> createUsuario(@Valid @RequestBody UsuarioDTO usuarioDTO) {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         String loggedInUser = authentication.getName();
-        authentication.getAuthorities().forEach(authority -> System.out.println("Rol: " + authority.getAuthority()));
+        // Convertir DTO en entidad
+        Usuario usuario = usuarioService.fromDTO(usuarioDTO);
 
-        if (usuarioService.existsByEmail(usuario.getEmail())) {
-            return ResponseEntity.badRequest().body(Map.of("message", "El email ya está en uso."));
-        }
-        if (usuarioService.existsByApodo(usuario.getApodo())) {
-            return ResponseEntity.badRequest().body(Map.of("message", "El apodo ya está en uso."));
-        }
+
         Usuario newUsuario = usuarioService.saveUsuario(usuario);
         System.out.println("Usuario logueado: " + loggedInUser);
         return new ResponseEntity<>(newUsuario, HttpStatus.CREATED);
     }
+
 
     @Autowired
     public UsuarioController(UsuarioService usuarioService) {
@@ -130,19 +129,51 @@ public class UsuarioController {
                     @ApiResponse(responseCode = "404", description = "Usuario no encontrado")
             }
     )
-    public ResponseEntity<Optional<Usuario>> getUsuarioByEmail(@PathVariable("email") @Parameter(description = "Email del usuario") String email) {
+    public ResponseEntity<List<Usuario>> getUsuarioByEmail(@PathVariable("email") @Parameter(description = "Email del usuario") String email) {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         String loggedInUser = authentication.getName();
 
-        Optional<Usuario> usuario = usuarioService.getUsuarioByEmail(email);
-        if (usuario.isPresent()) {
+        List<Usuario> usuarios = usuarioService.getUsuarioByEmail(email);
+        if (!usuarios.isEmpty()) {
             System.out.println("Usuario logueado: " + loggedInUser);
-            return new ResponseEntity<>(usuario, HttpStatus.OK);
+            return new ResponseEntity<>(usuarios, HttpStatus.OK);
         } else {
             return new ResponseEntity<>(HttpStatus.NOT_FOUND);
         }
     }
 
+    /**
+     * Obtiene un usuario por su apodo.
+     * <p>
+     * Este método maneja las solicitudes GET para obtener un usuario mediante su apodo.
+     * Si el usuario con el apodo proporcionado existe, se retorna con un código de estado HTTP 200 (OK),
+     * de lo contrario, se retorna HTTP 404 (Not Found).
+     * </p>
+     *
+     * @param apodo El apodo del usuario que se desea obtener.
+     * @return {@link ResponseEntity} con el usuario solicitado o HTTP 404 si no se encuentra.
+     */
+    @GetMapping("/usuario/{apodo}")
+    @Operation(
+            summary = "Obtener usuario por apodo",
+            description = "Este método permite obtener un usuario del sistema utilizando su apodo.",
+            responses = {
+                    @ApiResponse(responseCode = "200", description = "Usuario encontrado"),
+                    @ApiResponse(responseCode = "404", description = "Usuario no encontrado")
+            }
+    )
+    public ResponseEntity<List<Usuario>> getUsuarioByApodo(@PathVariable("apodo") @Parameter(description = "Apodo del usuario") String apodo) {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        String loggedInUser = authentication.getName();
+
+        List<Usuario> usuarios = usuarioService.getUsuarioByApodo(apodo);
+        if (!usuarios.isEmpty()) {
+            System.out.println("Usuario logueado: " + loggedInUser);
+            return new ResponseEntity<>(usuarios, HttpStatus.OK);
+        } else {
+            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+        }
+    }
     /**
      * Obtiene todos los usuarios.
      * <p>
@@ -194,8 +225,7 @@ public class UsuarioController {
             }
     )
     public ResponseEntity<Usuario> getUsuarioActual(Authentication authentication) {
-        Usuario usuario = usuarioService.getUsuarioByApodo(authentication.getName())
-                .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
+        Usuario usuario = usuarioService.getUsuarioActual(authentication.getName());
         return new ResponseEntity<>(usuario, HttpStatus.OK);
     }
 
@@ -280,7 +310,7 @@ public class UsuarioController {
     )
     public ResponseEntity<?> updateUsuario(
             @PathVariable("id") @Parameter(description = "ID del usuario a actualizar") int id,
-            @Valid @RequestBody @Parameter(description = "Datos actualizados del usuario") Usuario nuevosDatos) {
+            @Valid @RequestBody @Parameter(description = "Datos actualizados del usuario") UsuarioDTO nuevosDatos) {
 
         Usuario actualizado = usuarioService.updateUsuario(id, nuevosDatos);
 

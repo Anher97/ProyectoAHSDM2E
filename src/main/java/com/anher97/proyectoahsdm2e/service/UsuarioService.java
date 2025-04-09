@@ -1,8 +1,10 @@
 package com.anher97.proyectoahsdm2e.service;
 
+import com.anher97.proyectoahsdm2e.dto.UsuarioDTO;
 import com.anher97.proyectoahsdm2e.entity.Usuario;
 import com.anher97.proyectoahsdm2e.exception.RegistroBorradoException;
 import com.anher97.proyectoahsdm2e.repository.UsuarioRepository;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -28,6 +30,17 @@ public class UsuarioService {
         this.usuarioRepository = usuarioRepository;
     }
 
+    public Usuario fromDTO(UsuarioDTO dto) {
+        return new Usuario(
+                dto.getApodo(),
+                dto.getNombre(),
+                dto.getApellido(),
+                dto.getEmail(),
+                dto.getPassword(),
+                dto.getRol()
+        );
+    }
+
     /**
      * Obtiene un usuario por su ID.
      * Si el usuario no se encuentra, retorna null.
@@ -48,24 +61,6 @@ public class UsuarioService {
     }
 
     /**
-     * Obtiene un usuario por su dirección de correo electrónico.
-     *
-     * <p>
-     * Si el usuario está borrado, se lanza una excepción {@link RegistroBorradoException}.
-     * </p>
-     *
-     * @param email La dirección de correo electrónico del usuario.
-     * @return Un objeto {@link Optional} que puede contener el usuario encontrado o estar vacío si no se encuentra.
-     */
-    public Optional<Usuario> getUsuarioByEmail(String email) {
-        Optional<Usuario> usuarioOpt = usuarioRepository.findByEmail(email);
-        if (usuarioOpt.isPresent() && usuarioOpt.get().isBorrado()) {
-            throw new RegistroBorradoException("El usuario con email " + email + " ha sido borrado.");
-        }
-        return usuarioOpt;
-    }
-
-    /**
      * Guarda un nuevo usuario en el repositorio o actualiza uno existente.
      *
      * @param usuario El usuario a guardar o actualizar.
@@ -73,17 +68,6 @@ public class UsuarioService {
      */
     public Usuario saveUsuario(Usuario usuario) {
         // Verificar si ya existe un usuario activo con el mismo email
-        boolean emailEnUso = usuarioRepository.findByEmailAndBorradoFalse(usuario.getEmail()).isPresent();
-        if (emailEnUso) {
-            throw new IllegalArgumentException("El email ya está en uso por otro usuario activo.");
-        }
-
-        // Verificar si ya existe un usuario activo con el mismo apodo
-        boolean apodoEnUso = usuarioRepository.findByApodoAndBorradoFalse(usuario.getApodo()).isPresent();
-        if (apodoEnUso) {
-            throw new IllegalArgumentException("El apodo ya está en uso por otro usuario activo.");
-        }
-
         return usuarioRepository.save(usuario);
     }
 
@@ -115,18 +99,6 @@ public class UsuarioService {
     }
 
     /**
-     * Obtiene una lista de todos los usuarios registrados en el repositorio.
-     *
-     * @return Una lista de todos los usuarios.
-     */
-    public List<Usuario> getAllUsuarios() {
-        return usuarioRepository.findAll()
-                .stream()
-                .filter(usuario -> !usuario.isBorrado())
-                .toList();
-    }
-
-    /**
      * Obtiene un usuario por su apodo.
      *
      * <p>
@@ -136,12 +108,49 @@ public class UsuarioService {
      * @param name El apodo del usuario.
      * @return Un objeto {@link Optional} que puede contener el usuario encontrado o estar vacío si no se encuentra.
      */
-    public Optional<Usuario> getUsuarioByApodo(String name) {
-        Optional<Usuario> usuarioOpt = usuarioRepository.findByApodo(name);
-        if (usuarioOpt.isPresent() && usuarioOpt.get().isBorrado()) {
-            throw new RegistroBorradoException("El usuario con apodo " + name + " ha sido borrado.");
+    public List<Usuario> getUsuarioByApodo(String name) {
+        List<Usuario> usuarios = usuarioRepository.findAll().stream()
+                .filter(usuario -> usuario.getApodo().equals(name))
+                .toList();
+
+        if (usuarios.isEmpty()) {
+            throw new RegistroBorradoException("El usuario con apodo " + name + " no existe o ha sido borrado.");
         }
-        return usuarioOpt;
+
+        return usuarios;
+    }
+
+    /**
+     * Obtiene un usuario por su dirección de correo electrónico.
+     *
+     * <p>
+     * Si el usuario está borrado, se lanza una excepción {@link RegistroBorradoException}.
+     * </p>
+     *
+     * @param email La dirección de correo electrónico del usuario.
+     * @return Un objeto {@link Optional} que puede contener el usuario encontrado o estar vacío si no se encuentra.
+     */
+    public List<Usuario> getUsuarioByEmail(String email) {
+        List<Usuario> usuarios = usuarioRepository.findAll().stream()
+                .filter(usuario -> usuario.getEmail().equals(email))
+                .toList();
+
+        if (usuarios.isEmpty()) {
+            throw new RegistroBorradoException("El usuario con email " + email + " no existe o ha sido borrado.");
+        }
+        return usuarios;
+    }
+
+    /**
+     * Obtiene una lista de todos los usuarios registrados en el repositorio.
+     *
+     * @return Una lista de todos los usuarios.
+     */
+    public List<Usuario> getAllUsuarios() {
+        return usuarioRepository.findAll()
+                .stream()
+                .filter(usuario -> !usuario.isBorrado())
+                .toList();
     }
 
     /**
@@ -160,9 +169,11 @@ public class UsuarioService {
                 return false; // Ya estaba activo
             }
 
-            // Verificar si otro usuario activo tiene el mismo email o apodo
-            boolean emailDuplicado = usuarioRepository.findByEmailAndBorradoFalse(usuario.getEmail()).isPresent();
-            boolean apodoDuplicado = usuarioRepository.findByApodoAndBorradoFalse(usuario.getApodo()).isPresent();
+            boolean emailDuplicado = usuarioRepository.findAllByEmailAndBorradoFalse(usuario.getEmail())
+                    .stream().anyMatch(u -> u.getIdUsuario() != usuario.getIdUsuario());
+
+            boolean apodoDuplicado = usuarioRepository.findAllByApodoAndBorradoFalse(usuario.getApodo())
+                    .stream().anyMatch(u -> u.getIdUsuario() != usuario.getIdUsuario());
 
             if (emailDuplicado || apodoDuplicado) {
                 throw new IllegalStateException("No se puede restaurar el usuario. El email o apodo ya está en uso por otro usuario activo.");
@@ -178,6 +189,7 @@ public class UsuarioService {
 
 
 
+
     /**
      * Modifica los datos de un usuario.
      *
@@ -185,26 +197,27 @@ public class UsuarioService {
      * @param nuevosDatos Los nuevos datos
      * @return
      */
-    public Usuario updateUsuario(int id, Usuario nuevosDatos) {
+    public Usuario updateUsuario(int id, @Valid UsuarioDTO nuevosDatos) {
         Optional<Usuario> usuarioOpt = usuarioRepository.findById(id);
 
         if (usuarioOpt.isPresent()) {
             Usuario existente = usuarioOpt.get();
 
             if (existente.isBorrado()) {
-                // No se actualiza un usuario borrado
-                return null;
+                return null; // No se actualiza un usuario borrado
             }
 
-            // Validar si el nuevo email ya está en uso por otro usuario activo
-            Optional<Usuario> emailUsuario = usuarioRepository.findByEmailAndBorradoFalse(nuevosDatos.getEmail());
-            if (emailUsuario.isPresent() && emailUsuario.get().getIdUsuario() != id) {
+            boolean emailDuplicado = usuarioRepository.findAllByEmailAndBorradoFalse(nuevosDatos.getEmail())
+                    .stream().anyMatch(u -> u.getIdUsuario() != id);
+
+            if (emailDuplicado) {
                 throw new IllegalArgumentException("El email ya está en uso por otro usuario.");
             }
 
-            // Validar si el nuevo apodo ya está en uso por otro usuario activo
-            Optional<Usuario> apodoUsuario = usuarioRepository.findByApodoAndBorradoFalse(nuevosDatos.getApodo());
-            if (apodoUsuario.isPresent() && apodoUsuario.get().getIdUsuario() != id) {
+            boolean apodoDuplicado = usuarioRepository.findAllByApodoAndBorradoFalse(nuevosDatos.getApodo())
+                    .stream().anyMatch(u -> u.getIdUsuario() != id);
+
+            if (apodoDuplicado) {
                 throw new IllegalArgumentException("El apodo ya está en uso por otro usuario.");
             }
 
@@ -221,12 +234,12 @@ public class UsuarioService {
         return null;
     }
 
-    public boolean existsByEmail(String email) {
-        return usuarioRepository.findByEmailAndBorradoFalse(email).isPresent();
+    public Usuario getUsuarioActual(String apodo) {
+        return usuarioRepository.findByApodo(apodo)
+                .filter(usuario -> !usuario.isBorrado())
+                .orElseThrow(() -> new RegistroBorradoException("El usuario autenticado ha sido borrado o no existe."));
     }
 
-    public boolean existsByApodo(String apodo) {
-        return usuarioRepository.findByApodoAndBorradoFalse(apodo).isPresent();
-    }
+
 
 }

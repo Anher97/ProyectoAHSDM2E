@@ -17,7 +17,7 @@ public class UniqueEmailValidator implements ConstraintValidator<UniqueEmail, St
         System.out.println("Validando email único: " + email);
         if (email == null || email.isBlank()) return true;
 
-        return usuarioRepository.findByEmailAndBorradoFalse(email).isEmpty();
+        return usuarioRepository.findAllByEmailAndBorradoFalse(email).isEmpty();
     }
 }
 
