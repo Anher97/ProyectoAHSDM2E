@@ -52,6 +52,10 @@ public class CustomUserDetailsService implements UserDetailsService {
         // Si no se encuentra el usuario por ningún medio, lanzar excepción
         Usuario usuario = usuarioOpt.orElseThrow(() -> new UsernameNotFoundException("Usuario no encontrado"));
 
+        // ❗️Verificamos si está marcado como borrado
+        if (usuario.isBorrado()) {
+            throw new UsernameNotFoundException("El usuario ha sido dado de baja.");
+        }
         // Crear una colección de autoridades (roles) para este usuario
         Collection<GrantedAuthority> authorities = new ArrayList<>();
         authorities.add(new SimpleGrantedAuthority("ROLE_" + usuario.getRol()));  // Asignar el rol del usuario como autoridad

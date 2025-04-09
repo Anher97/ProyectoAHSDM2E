@@ -1,10 +1,13 @@
 package com.anher97.proyectoahsdm2e.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+
+import java.util.List;
 
 @Getter
 @Setter
@@ -36,6 +39,9 @@ public class Camion {
 
     @Column(name = "descripcion")
     private String descripcion;
+
+    @Column(name = "borrado", nullable = false)
+    private boolean borrado = false;
 
     public Camion(String marca, String modelo, int anio, double precioPorDia, boolean disponibilidad, String descripcion) {
         this.marca = marca;

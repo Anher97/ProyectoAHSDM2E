@@ -6,15 +6,18 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -26,11 +29,41 @@ import java.util.Optional;
  * </p>
  */
 @RestController
+@Validated
 @RequestMapping("/api/usuarios")
 @Tag(name = "Usuarios", description = "API para gestionar los usuarios del sistema")
 public class UsuarioController {
 
     private final UsuarioService usuarioService;
+
+    /**
+     * Crea un nuevo usuario.
+     * <p>
+     * Este método maneja las solicitudes POST para crear un nuevo usuario en el sistema.
+     * Si la creación es exitosa, se retorna el usuario con un código de estado HTTP 201 (Created).
+     * </p>
+     *
+     * @param usuario El objeto {@link Usuario} que se desea crear.
+     * @return {@link ResponseEntity} con el usuario creado y el código de estado HTTP 201.
+     */
+    @PostMapping("/crear")
+    @Operation(
+            summary = "Crear un nuevo usuario",
+            description = "Este método permite crear un nuevo usuario en el sistema.",
+            responses = {
+                    @ApiResponse(responseCode = "201", description = "Usuario creado"),
+                    @ApiResponse(responseCode = "400", description = "Solicitud incorrecta")
+            }
+    )
+    public ResponseEntity<Usuario> createUsuario(@Valid @RequestBody @Parameter(description = "Datos del usuario a crear") Usuario usuario) {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        String loggedInUser = authentication.getName();
+        authentication.getAuthorities().forEach(authority -> System.out.println("Rol: " + authority.getAuthority()));
+
+        Usuario newUsuario = usuarioService.saveUsuario(usuario);
+        System.out.println("Usuario logueado: " + loggedInUser);
+        return new ResponseEntity<>(newUsuario, HttpStatus.CREATED);
+    }
 
     @Autowired
     public UsuarioController(UsuarioService usuarioService) {
@@ -57,13 +90,14 @@ public class UsuarioController {
                     @ApiResponse(responseCode = "404", description = "Usuario no encontrado")
             }
     )
-    public ResponseEntity<Usuario> getUsuarioById(@PathVariable("id") @Parameter(description = "ID del usuario") int id) {
+    public ResponseEntity<Optional<Usuario>> getUsuarioById(@PathVariable("id") @Parameter(description = "ID del usuario") int id) {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         String loggedInUser = authentication.getName();
         String loggedInUSerAuthority = authentication.getAuthorities().iterator().next().getAuthority();
 
-        Usuario usuario = usuarioService.getUsuarioById(id);
+        Optional<Usuario> usuario = usuarioService.getUsuarioById(id);
         if (usuario != null) {
+            // Comprobación de usuario logueado. TODO Borrar cuando no sea necesario la comprobación
             System.out.println("Usuario logueado: " + loggedInUser);
             System.out.println("Rol del usuario logueado: " + loggedInUSerAuthority);
             return new ResponseEntity<>(usuario, HttpStatus.OK);
@@ -103,63 +137,6 @@ public class UsuarioController {
         } else {
             return new ResponseEntity<>(HttpStatus.NOT_FOUND);
         }
-    }
-
-    /**
-     * Crea un nuevo usuario.
-     * <p>
-     * Este método maneja las solicitudes POST para crear un nuevo usuario en el sistema.
-     * Si la creación es exitosa, se retorna el usuario con un código de estado HTTP 201 (Created).
-     * </p>
-     *
-     * @param usuario El objeto {@link Usuario} que se desea crear.
-     * @return {@link ResponseEntity} con el usuario creado y el código de estado HTTP 201.
-     */
-    @PostMapping("/crear")
-    @Operation(
-            summary = "Crear un nuevo usuario",
-            description = "Este método permite crear un nuevo usuario en el sistema.",
-            responses = {
-                    @ApiResponse(responseCode = "201", description = "Usuario creado"),
-                    @ApiResponse(responseCode = "400", description = "Solicitud incorrecta")
-            }
-    )
-    public ResponseEntity<Usuario> createUsuario(@RequestBody @Parameter(description = "Datos del usuario a crear") Usuario usuario) {
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        String loggedInUser = authentication.getName();
-        authentication.getAuthorities().forEach(authority -> System.out.println("Rol: " + authority.getAuthority()));
-
-        Usuario newUsuario = usuarioService.saveUsuario(usuario);
-        System.out.println("Usuario logueado: " + loggedInUser);
-        return new ResponseEntity<>(newUsuario, HttpStatus.CREATED);
-    }
-
-    /**
-     * Elimina un usuario por su ID.
-     * <p>
-     * Este método maneja las solicitudes DELETE para eliminar un usuario mediante su identificador.
-     * Si el usuario es eliminado correctamente, se retorna un código de estado HTTP 204 (No Content).
-     * </p>
-     *
-     * @param id El identificador del usuario que se desea eliminar.
-     * @return {@link ResponseEntity} con el código de estado HTTP 204 si la eliminación es exitosa.
-     */
-    @DeleteMapping("/{id}")
-    @Operation(
-            summary = "Eliminar usuario por ID",
-            description = "Este método permite eliminar un usuario del sistema utilizando su ID.",
-            responses = {
-                    @ApiResponse(responseCode = "204", description = "Usuario eliminado"),
-                    @ApiResponse(responseCode = "404", description = "Usuario no encontrado")
-            }
-    )
-    public ResponseEntity<Void> deleteUsuario(@PathVariable("id") @Parameter(description = "ID del usuario") int id) {
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        String loggedInUser = authentication.getName();
-
-        usuarioService.deleteUsuario(id);
-        System.out.println("Usuario logueado: " + loggedInUser);
-        return new ResponseEntity<>(HttpStatus.NO_CONTENT);
     }
 
     /**
@@ -217,4 +194,104 @@ public class UsuarioController {
                 .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
         return new ResponseEntity<>(usuario, HttpStatus.OK);
     }
+
+    /**
+     * Elimina un usuario por su ID.
+     * <p>
+     * Este método maneja las solicitudes DELETE para eliminar un usuario mediante su identificador.
+     * Si el usuario es eliminado correctamente, se retorna un código de estado HTTP 204 (No Content).
+     * </p>
+     *
+     * @param id El identificador del usuario que se desea eliminar.
+     * @return {@link ResponseEntity} con el código de estado HTTP 200 si la eliminación es exitosa.
+     */
+    @DeleteMapping("/{id}")
+    @Operation(
+            summary = "Eliminar usuario por ID",
+            description = "Este método permite eliminar un usuario del sistema utilizando su ID.",
+            responses = {
+                    @ApiResponse(responseCode = "200", description = "Usuario eliminado o ya estaba eliminado"),
+                    @ApiResponse(responseCode = "404", description = "Usuario no encontrado")
+            }
+    )
+    public ResponseEntity<Map<String, String>> deleteUsuario(@PathVariable("id") @Parameter(description = "ID del usuario") int id) {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        String loggedInUser = authentication.getName();
+
+        String mensaje = usuarioService.deleteUsuario(id);
+        System.out.println("Usuario logueado: " + loggedInUser);
+        return ResponseEntity.ok(Map.of("message", mensaje));
+    }
+
+
+    /**
+     * Restaura un usuario borrado por su ID.
+     * <p>
+     * Este método maneja las solicitudes DELETE para eliminar un usuario mediante su identificador.
+     * Si el usuario es eliminado correctamente, se retorna un código de estado HTTP 204 (No Content).
+     * </p>
+     *
+     * @param id El identificador del usuario que se desea recuperar
+     * @return {@link ResponseEntity} con el código de estado HTTP 200 si la eliminación es exitosa.
+     */
+    @PutMapping("/restaurar/{id}")
+    @Operation(
+            summary = "Restaurar un usuario borrado",
+            description = "Permite restaurar un usuario previamente marcado como borrado.",
+            responses = {
+                    @ApiResponse(responseCode = "200", description = "Usuario restaurado correctamente"),
+                    @ApiResponse(responseCode = "404", description = "Usuario no encontrado o no estaba borrado")
+            }
+    )
+    public ResponseEntity<Map<String, String>> restaurarUsuario(@PathVariable int id) {
+        boolean restaurado = usuarioService.restaurarUsuario(id);
+        if (restaurado) {
+            return ResponseEntity.ok(Map.of("message", "Usuario restaurado correctamente"));
+        } else {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(Map.of("message", "El usuario no fue encontrado o no estaba marcado como borrado"));
+        }
+    }
+
+    /**
+     * Modifica un usuario.
+     *
+     * <p>
+     *  Este método recoge el id del usuario a modificar con los nuevos datos y   devuelve un código de estado y mensaje según el resultado.
+     * </p>
+     *
+     * @param id
+     * @param nuevosDatos
+     * @return
+     */
+    @PutMapping("/{id}")
+    @Operation(
+            summary = "Actualizar un usuario existente",
+            description = "Permite modificar los datos de un usuario que no esté marcado como borrado.",
+            responses = {
+                    @ApiResponse(responseCode = "200", description = "Usuario actualizado correctamente"),
+                    @ApiResponse(responseCode = "404", description = "Usuario no encontrado"),
+                    @ApiResponse(responseCode = "400", description = "El usuario está marcado como borrado")
+            }
+    )
+    public ResponseEntity<?> updateUsuario(
+            @PathVariable("id") @Parameter(description = "ID del usuario a actualizar") int id,
+            @Valid @RequestBody @Parameter(description = "Datos actualizados del usuario") Usuario nuevosDatos) {
+
+        Usuario actualizado = usuarioService.updateUsuario(id, nuevosDatos);
+
+        if (actualizado == null) {
+            Optional<Usuario> usuarioExistente = usuarioService.getUsuarioById(id);
+            if (usuarioExistente.isEmpty()) {
+                return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                        .body(Map.of("message", "Usuario no encontrado"));
+            } else {
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                        .body(Map.of("message", "El usuario está marcado como borrado y no puede ser actualizado"));
+            }
+        }
+
+        return ResponseEntity.ok(actualizado);
+    }
+
 }

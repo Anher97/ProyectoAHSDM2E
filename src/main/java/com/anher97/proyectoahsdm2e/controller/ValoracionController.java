@@ -96,4 +96,33 @@ public class ValoracionController {
         }
         return new ResponseEntity<>(valoraciones, HttpStatus.OK);
     }
+
+    /**
+     * Obtiene todas las valoraciones de un usuario dado su ID.
+     * <p>
+     * Este método devuelve una lista de todas las valoraciones realizadas por un usuario en particular.
+     * Si no se encuentran valoraciones, devuelve un error 404.
+     * </p>
+     *
+     * @param usuarioId El ID del usuario del cual se desean obtener las valoraciones.
+     * @return {@link ResponseEntity} con una lista de valoraciones o un error si no se encuentran valoraciones.
+     */
+    @GetMapping("/usuario/{usuarioId}")
+    @Operation(
+            summary = "Obtener todas las valoraciones de un usuario",
+            description = "Permite obtener todas las valoraciones realizadas por un usuario dado su ID.",
+            responses = {
+                    @ApiResponse(responseCode = "200", description = "Valoraciones obtenidas correctamente"),
+                    @ApiResponse(responseCode = "404", description = "No se encontraron valoraciones de este usuario")
+            }
+    )
+    public ResponseEntity<List<Valoracion>> obtenerValoracionesDeUsuario(
+            @PathVariable @Parameter(description = "ID del usuario para obtener sus valoraciones") int usuarioId) {
+
+        List<Valoracion> valoraciones = valoracionService.obtenerValoracionesDeUsuario(usuarioId);
+        if (valoraciones.isEmpty()) {
+            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+        }
+        return new ResponseEntity<>(valoraciones, HttpStatus.OK);
+    }
 }

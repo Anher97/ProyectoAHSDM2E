@@ -1,9 +1,12 @@
 package com.anher97.proyectoahsdm2e.service;
 
 import com.anher97.proyectoahsdm2e.entity.Camion;
+import com.anher97.proyectoahsdm2e.exception.RegistroBorradoException;
 import com.anher97.proyectoahsdm2e.repository.CamionRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+
+import java.util.Optional;
 
 /**
  * Servicio encargado de gestionar las operaciones relacionadas con los camiones.
@@ -28,11 +31,19 @@ public class CamionService {
      * Obtiene un camión por su ID.
      * Si el camión no se encuentra, retorna null.
      *
+     * <p>
+     *  Si el camión se encuentra y ha sido borrado, se lanza una excepción {@link RegistroBorradoException}.
+     * </p>
+     *
      * @param id El ID del camión.
      * @return El camión con el ID proporcionado, o null si no se encuentra.
      */
     public Camion getCamionById(int id) {
-        return camionRepository.findById(id).orElse(null);
+        Camion camion = camionRepository.findById(id).orElse(null);
+        if (camion != null && camion.isBorrado()) {
+            throw new RegistroBorradoException("El camion con ID " + id + " ha sido borrado.");
+        }
+        return camion;
     }
 
     /**
@@ -46,20 +57,40 @@ public class CamionService {
     }
 
     /**
-     * Elimina un camión del repositorio por su ID.
+     * Elimina de forma lógica un camión del repositorio por su ID.
      *
      * @param id El ID del camión a eliminar.
      */
-    public void deleteCamion(int id) {
-        camionRepository.deleteById(id);
+    public String deleteCamion(int id) {
+        Optional<Camion> camionOpt = camionRepository.findById(id);
+
+        if (camionOpt.isEmpty()) {
+            throw new IllegalArgumentException("Camión no encontrado.");
+        }
+
+        Camion camion = camionOpt.get();
+
+        if (camion.isBorrado()) {
+            return "El camión ya estaba marcado como borrado.";
+        }
+            camion.setBorrado(true);
+            camionRepository.save(camion);
+
+            return "El camión ha sido dado de baja correctamente.";
     }
 
     /**
      * Obtiene una lista de todos los camiones registrados en el repositorio.
+     * <p>
+     * Los camiones que han sido borrados se excluyen de la lista.
+     * </p>
      *
      * @return Una lista iterable de todos los camiones.
      */
     public Iterable<Camion> getAllCamiones() {
-        return camionRepository.findAll();
+        return camionRepository.findAll()
+                .stream()
+                .filter(camion -> !camion.isBorrado()
+                ).toList();
     }
 }

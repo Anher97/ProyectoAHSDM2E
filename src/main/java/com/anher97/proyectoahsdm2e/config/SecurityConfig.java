@@ -1,7 +1,9 @@
 package com.anher97.proyectoahsdm2e.config;
 
 import com.anher97.proyectoahsdm2e.exception.CustomAccessDeniedHandler;
+import com.anher97.proyectoahsdm2e.security.CustomAuthenticationFailureHandler;
 import com.anher97.proyectoahsdm2e.security.CustomUserDetailsService;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -35,6 +37,9 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 public class SecurityConfig {
 
     private final CustomAccessDeniedHandler accessDeniedHandler;
+
+    @Autowired
+    private CustomAuthenticationFailureHandler failureHandler;
 
     /**
      * Constructor que inyecta el servicio personalizado de detalles de usuario.
@@ -90,7 +95,6 @@ public class SecurityConfig {
                         .requestMatchers("/webjars/**").permitAll()
 
                         // Rutas que requieren roles
-
                         .requestMatchers("/api/usuarios/actual").hasRole("ADMINISTRADOR")
                         .requestMatchers("/api/usuarios/actual").hasRole("EMPLEADO")
 
@@ -99,6 +103,7 @@ public class SecurityConfig {
                 .formLogin(form -> form
                         .loginProcessingUrl("/login")
                         .defaultSuccessUrl("/swagger-ui/index.html", true) // Redirige a Swagger UI después del login
+                        .failureHandler(failureHandler)
                         .permitAll()
                 )
                 .exceptionHandling(exceptions -> exceptions

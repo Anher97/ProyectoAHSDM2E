@@ -90,4 +90,15 @@ public class ValoracionService {
         // Buscar todas las valoraciones asociadas al camión
         return valoracionRepository.findByCamion_IdCamion(camionId);
     }
+
+    /**
+     * Obtiene todas las valoraciones realizadas por un usuario específico.
+     *
+     * @param usuarioId El ID del usuario cuyos comentarios se desean obtener.
+     * @return Una lista de valoraciones para el camión con el ID proporcionado.
+     */
+    public List<Valoracion> obtenerValoracionesDeUsuario(int usuarioId) {
+        // Buscar todas las valoraciones realizadas por el usuario
+        return valoracionRepository.findByUsuario_IdUsuario(usuarioId);
+    }
 }

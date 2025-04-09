@@ -134,6 +134,35 @@ public class AlquilerController {
     }
 
     /**
+     * Obtiene todos los alquileres realizados para un camión.
+     * <p>
+     * Este método devuelve todos los alquileres hechos para un camión, identificados por su ID.
+     * Si el camion no tiene alquileres o no existe, se devuelve un error 404.
+     * </p>
+     *
+     * @param camionId El ID del camion para el que se quieren obtener los alquileres
+     * @return {@link ResponseEntity} con la lista de alquileres del camion o un error si no se encuentran
+     */
+    @GetMapping("/camion/{camionId}")
+    @Operation(
+            summary = "Obtener alquileres por camion",
+            description = "Este método permite obtener todos los alquileres realizados para un camion.",
+            responses = {
+                    @ApiResponse(responseCode = "200", description = "Alquileres encontrados"),
+                    @ApiResponse(responseCode = "404", description = "Camion no encontrado o sin alquileres")
+            }
+    )
+    public ResponseEntity<List<Alquiler>> obtenerAlquileresPorCamion(@PathVariable @Parameter(description = "ID del camion") int camionId) {
+        try {
+            List<Alquiler> alquileres = alquilerService.obtenerAlquileresPorCamion(camionId);
+            return new ResponseEntity<>(alquileres, HttpStatus.OK);
+        } catch (IllegalArgumentException e) {
+            // Si no se encuentra el camion
+            return new ResponseEntity<>(null, HttpStatus.NOT_FOUND);
+        }
+    }
+
+    /**
      * Cambia el estado de un alquiler.
      * <p>
      * Este método permite actualizar el estado de un alquiler (por ejemplo, "EN_PROCESO", "FINALIZADO").
@@ -166,4 +195,5 @@ public class AlquilerController {
             return new ResponseEntity<>(null, HttpStatus.BAD_REQUEST);
         }
     }
+
 }
