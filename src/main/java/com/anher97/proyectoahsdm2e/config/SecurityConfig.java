@@ -170,8 +170,7 @@ public class SecurityConfig {
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
 
         // ✅ REGISTRA todas las rutas necesarias:
-        source.registerCorsConfiguration("/api/**", corsConfig); // <-- ESTA FALTABA
-        // ⛔ Falta esto:
+        source.registerCorsConfiguration("/api/**", corsConfig); // <-- ESTA FALTABA PARA LAS PETICIONES
         source.registerCorsConfiguration("/login", corsConfig);
         source.registerCorsConfiguration("/logout", corsConfig); // <-- opcional pero útil
         source.registerCorsConfiguration("/swagger-ui/**", corsConfig);  // CORS para Swagger UI

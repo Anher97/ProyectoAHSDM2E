@@ -39,14 +39,25 @@ import { useRouter } from 'vue-router'
 
 const router = useRouter()
 
+const mensaje = ref('')
+
 const nuevoUsuario = ref({
+  apodo: 'Prueba',
+  nombre: 'Prueba',
+  apellido: 'Prueba',
+  email: 'Prueba@prueba.com',
+  password: '1234',
+  rol: 'EMPLEADO' // este ya estaba bien
+})
+
+/*const nuevoUsuario = ref({
   apodo: '',
   nombre: '',
   apellido: '',
   email: '',
   password: '',
   rol: 'CLIENTE' // o el rol que corresponda
-})
+})*/
 
 const crearUsuario = async () => {
   try {
@@ -54,6 +65,9 @@ const crearUsuario = async () => {
     await axios.post('http://localhost:8080/api/usuarios/crear', nuevoUsuario.value, {
       withCredentials: true
     })
+
+    console.log('⏳ Esperando antes del login…')
+    await new Promise(resolve => setTimeout(resolve, 1000)) // espera 1 segundo
 
     // Loguearlo automáticamente
     const formData = new URLSearchParams()
@@ -68,10 +82,14 @@ const crearUsuario = async () => {
     console.log('✅ Usuario creado y logueado automáticamente')
 
     // Redirigir a otra página (por ejemplo al perfil)
-    router.push('/perfil') // o donde quieras
+    /*
+    TODO Perfilar esto y ocmprobar qué es la property mensaje que aparece en la consola.
+     */
+    await router.push('/') // o donde quieras
 
   } catch (error) {
     console.error('❌ Error en la creación o login', error)
+    mensaje.value = '❌ Error en la creación o login'
   }
 
 }

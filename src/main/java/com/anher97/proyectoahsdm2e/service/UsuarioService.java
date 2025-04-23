@@ -6,6 +6,7 @@ import com.anher97.proyectoahsdm2e.exception.RegistroBorradoException;
 import com.anher97.proyectoahsdm2e.repository.UsuarioRepository;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -20,14 +21,17 @@ public class UsuarioService {
 
     private final UsuarioRepository usuarioRepository;
 
+    private final PasswordEncoder passwordEncoder;
+
     /**
      * Constructor que inyecta el repositorio de usuarios necesario para el servicio.
      *
      * @param usuarioRepository El repositorio de usuarios.
      */
     @Autowired
-    public UsuarioService(UsuarioRepository usuarioRepository) {
+    public UsuarioService(UsuarioRepository usuarioRepository, PasswordEncoder passwordEncoder) {
         this.usuarioRepository = usuarioRepository;
+        this.passwordEncoder = passwordEncoder;
     }
 
     public Usuario fromDTO(UsuarioDTO dto) {
@@ -68,6 +72,7 @@ public class UsuarioService {
      */
     public Usuario saveUsuario(Usuario usuario) {
         // Verificar si ya existe un usuario activo con el mismo email
+        usuario.setPassword(passwordEncoder.encode(usuario.getPassword()));
         return usuarioRepository.save(usuario);
     }
 
@@ -223,7 +228,7 @@ public class UsuarioService {
 
             existente.setNombre(nuevosDatos.getNombre());
             existente.setApellido(nuevosDatos.getApellido());
-            existente.setPassword(nuevosDatos.getPassword());
+            existente.setPassword(passwordEncoder.encode(nuevosDatos.getPassword()));
             existente.setEmail(nuevosDatos.getEmail());
             existente.setApodo(nuevosDatos.getApodo());
             existente.setRol(nuevosDatos.getRol());
