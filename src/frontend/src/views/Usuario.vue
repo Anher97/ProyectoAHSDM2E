@@ -4,7 +4,7 @@
     <h1>Usuarios</h1>
     <ul>
       <li v-for="usuario in usuarios" :key="usuario.idUsuario">
-        {{ usuario.nombre }} - {{ usuario.email }} - {{ usuario.password }} - {{ usuario.rol }}
+        {{ usuario.apodo}} - {{ usuario.nombre }} - {{ usuario.apellido }}- {{ usuario.email }} - {{ usuario.password }} - {{ usuario.rol }}
       </li>
     </ul>
   </div>

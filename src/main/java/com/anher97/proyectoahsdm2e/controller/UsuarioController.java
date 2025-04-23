@@ -15,8 +15,11 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.validation.BindingResult;
+import org.springframework.validation.FieldError;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -35,6 +38,10 @@ import java.util.Optional;
 public class UsuarioController {
 
     private final UsuarioService usuarioService;
+
+    public UsuarioController(UsuarioService usuarioService) {
+        this.usuarioService = usuarioService;
+    }
 
     /**
      * Crea un nuevo usuario.
@@ -55,23 +62,22 @@ public class UsuarioController {
                     @ApiResponse(responseCode = "400", description = "Solicitud incorrecta")
             }
     )
-    public ResponseEntity<?> createUsuario(@Valid @RequestBody UsuarioDTO usuarioDTO) {
+    public ResponseEntity<?> createUsuario(@Valid @RequestBody UsuarioDTO usuarioDTO, BindingResult result) {
+        if (result.hasErrors()) {
+            Map<String, String> errores = obtenerErrores(result);
+            return ResponseEntity.badRequest().body(errores); // ⬅ Devuelve errores de validación
+        }
+
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         String loggedInUser = authentication.getName();
-        // Convertir DTO en entidad
+
         Usuario usuario = usuarioService.fromDTO(usuarioDTO);
-
-
         Usuario newUsuario = usuarioService.saveUsuario(usuario);
+
         System.out.println("Usuario logueado: " + loggedInUser);
         return new ResponseEntity<>(newUsuario, HttpStatus.CREATED);
     }
 
-
-    @Autowired
-    public UsuarioController(UsuarioService usuarioService) {
-        this.usuarioService = usuarioService;
-    }
 
     /**
      * Obtiene un usuario por su ID.
@@ -328,4 +334,51 @@ public class UsuarioController {
         return ResponseEntity.ok(actualizado);
     }
 
+    // Nuevo endpoint para validar un campo individual
+    @PostMapping("/validar-campo")
+    public ResponseEntity<?> validarCampo(@RequestBody Map<String, Object> campo, BindingResult result) {
+        String nombreCampo = campo.keySet().iterator().next();
+        Object valorCampo = campo.get(nombreCampo);
+
+        // Crear un DTO con solo el campo a validar
+        UsuarioDTO usuarioDTO = new UsuarioDTO();
+
+        switch (nombreCampo) {
+            case "apodo" -> usuarioDTO.setApodo(valorCampo.toString());
+            case "nombre" -> usuarioDTO.setNombre(valorCampo.toString());
+            case "apellido" -> usuarioDTO.setApellido(valorCampo.toString());
+            case "email" -> usuarioDTO.setEmail(valorCampo.toString());
+            case "password" -> usuarioDTO.setPassword(valorCampo.toString());
+            case "rol" -> usuarioDTO.setRol(Usuario.Rol.valueOf(valorCampo.toString()));
+        }
+
+        // Validar solo el campo específico
+        usuarioService.validarCampo(usuarioDTO, nombreCampo, result);
+
+        if (result.hasErrors()) {
+            Map<String, String> errores = obtenerErrores(result);
+            return ResponseEntity.badRequest().body(errores);
+        }
+
+        return ResponseEntity.ok().build();
+    }
+
+    // Endpoint para validar todo el formulario sin guardar
+    @PostMapping("/validar")
+    public ResponseEntity<?> validarFormulario(@Valid @RequestBody UsuarioDTO usuarioDTO, BindingResult result) {
+        if (result.hasErrors()) {
+            Map<String, String> errores = obtenerErrores(result);
+            return ResponseEntity.badRequest().body(errores);
+        }
+
+        return ResponseEntity.ok().build();
+    }
+
+    private Map<String, String> obtenerErrores(BindingResult result) {
+        Map<String, String> errores = new HashMap<>();
+        for (FieldError error : result.getFieldErrors()) {
+            errores.put(error.getField(), error.getDefaultMessage());
+        }
+        return errores;
+    }
 }

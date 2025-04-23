@@ -1,24 +1,43 @@
 <!-- src/App.vue -->
 <template>
   <div id="app">
-    <h1><router-link to="/login">Login</router-link></h1>
-    <h1><router-link to="/crear-usuario">Crear Usuario</router-link></h1>
-    <nav>
-      <ul>
-        <li><router-link to="/">Usuarios</router-link></li>
-        <li><router-link to="/camiones">Camiones</router-link></li>
-      </ul>
-    </nav>
-    <router-view></router-view>
+    <Header />
+    <div class="content">
+      <router-view/>
+    </div>
+    <Footer />
   </div>
 </template>
 
 <script>
+import Header from "@/components/Header.vue";
+import Footer from "@/components/Footer.vue";
+
 export default {
-  name: 'App'
+  name: 'App',
+  components: {
+    Header,
+    Footer
+  }
 }
 </script>
 
 <style>
-/* Agrega estilos aquí */
+/* Estilo global para asegurarse de que el footer se mantenga al final */
+html, body {
+  height: 100%;
+  margin: 0;
+}
+#app {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;  /* Garantiza que el contenido ocupe al menos toda la altura de la pantalla */
+}
+
+.content{
+  flex: 1;
+}
+
+
+
 </style>

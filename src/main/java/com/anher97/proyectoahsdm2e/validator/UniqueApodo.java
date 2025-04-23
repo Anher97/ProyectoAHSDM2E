@@ -10,7 +10,7 @@ import java.lang.annotation.*;
 @Constraint(validatedBy = UniqueApodoValidator.class)
 @Documented
 public @interface UniqueApodo {
-    String message() default "El apodo ya está en uso";
+    String message() default "{usuario.apodo.unique}";
     Class<?>[] groups() default {};
     Class<? extends Payload>[] payload() default {};
 }

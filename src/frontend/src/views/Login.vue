@@ -17,6 +17,7 @@
 
 <script>
 import axios from 'axios';
+import { mapActions } from 'vuex';
 
 export default {
   data() {
@@ -26,6 +27,8 @@ export default {
     };
   },
   methods: {
+    ...mapActions(['login']), // Llamar a la acción login desde Vuex
+
     async login() {
       try {
         // Enviar las credenciales al backend
@@ -34,10 +37,11 @@ export default {
           password: this.password
         }, { withCredentials: true });
 
-        // Si la autenticación es exitosa, redirige al usuario
-        console.log(response); // Esto te ayudará a verificar la respuesta
-        this.$router.push('/');  // Redirige a la página principal o alguna otra vista
-
+        // Si la autenticación es exitosa, actualizar el estado en Vuex
+        if (response.status === 200) {
+          this.$store.dispatch('login'); // Activa el estado de usuario logueado
+          this.$router.push('/');  // Redirige a la página principal o alguna otra vista
+        }
       } catch (error) {
         console.error('Login failed:', error); // Manejo de errores
         alert('Login failed: ' + (error.response ? error.response.data.message : error.message));
@@ -46,3 +50,19 @@ export default {
   }
 };
 </script>
+
+<style scoped>
+/* Estilos del formulario de login */
+.login-container {
+  width: 300px;
+  margin: auto;
+  padding: 20px;
+}
+input {
+  width: 100%;
+  margin: 10px 0;
+}
+button {
+  width: 100%;
+}
+</style>

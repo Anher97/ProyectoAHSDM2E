@@ -11,7 +11,7 @@ import java.lang.annotation.*;
 @Constraint(validatedBy = UniqueEmailValidator.class)
 @Documented
 public @interface UniqueEmail {
-    String message() default "El email ya está en uso";
+    String message() default "{usuario.email.unique}";
     Class<?>[] groups() default {};
     Class<? extends Payload>[] payload() default {};
 }

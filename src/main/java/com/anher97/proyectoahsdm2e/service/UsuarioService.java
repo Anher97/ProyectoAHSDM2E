@@ -4,12 +4,20 @@ import com.anher97.proyectoahsdm2e.dto.UsuarioDTO;
 import com.anher97.proyectoahsdm2e.entity.Usuario;
 import com.anher97.proyectoahsdm2e.exception.RegistroBorradoException;
 import com.anher97.proyectoahsdm2e.repository.UsuarioRepository;
+import com.anher97.proyectoahsdm2e.validator.StrongPasswordValidator;
+import com.anher97.proyectoahsdm2e.validator.UniqueApodoValidator;
+import com.anher97.proyectoahsdm2e.validator.UniqueEmailValidator;
 import jakarta.validation.Valid;
+import jakarta.validation.Validator;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.MessageSource;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.validation.BindingResult;
+import org.springframework.validation.FieldError;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 
 /**
@@ -23,15 +31,32 @@ public class UsuarioService {
 
     private final PasswordEncoder passwordEncoder;
 
+    private final UniqueApodoValidator uniqueApodoValidator;
+
+    private final UniqueEmailValidator uniqueEmailValidator;
+
+    private final StrongPasswordValidator strongPasswordValidator;
+
+    private final MessageSource messageSource;
+
+    private final Validator validator;
+
+
+
     /**
      * Constructor que inyecta el repositorio de usuarios necesario para el servicio.
      *
      * @param usuarioRepository El repositorio de usuarios.
      */
     @Autowired
-    public UsuarioService(UsuarioRepository usuarioRepository, PasswordEncoder passwordEncoder) {
+    public UsuarioService(UsuarioRepository usuarioRepository, PasswordEncoder passwordEncoder, UniqueApodoValidator uniqueApodoValidator, UniqueEmailValidator uniqueEmailValidator, StrongPasswordValidator strongPasswordValidator, MessageSource messageSource, Validator validator) {
         this.usuarioRepository = usuarioRepository;
         this.passwordEncoder = passwordEncoder;
+        this.uniqueApodoValidator = uniqueApodoValidator;
+        this.uniqueEmailValidator = uniqueEmailValidator;
+        this.strongPasswordValidator = strongPasswordValidator;
+        this.messageSource = messageSource;
+        this.validator = validator;
     }
 
     public Usuario fromDTO(UsuarioDTO dto) {
@@ -246,5 +271,61 @@ public class UsuarioService {
     }
 
 
+    public boolean existePorApodo(String apodo) {
+        return usuarioRepository.existsByApodo(apodo);
+    }
 
+    public boolean existePorEmail(String email) {
+        return usuarioRepository.existsByEmail(email);
+    }
+
+    // Nuevo método para validar un campo específico
+    public void validarCampo(UsuarioDTO usuarioDTO, String nombreCampo, BindingResult result) {
+        // Validar según el tipo de campo
+        switch (nombreCampo) {
+            case "apodo" -> {
+                if (usuarioDTO.getApodo() == null || usuarioDTO.getApodo().trim().isEmpty()) {
+                    result.addError(new FieldError("usuarioDTO", "apodo",
+                            messageSource.getMessage("usuario.apodo.required", null, Locale.getDefault())));
+                } else if (!uniqueApodoValidator.isValid(usuarioDTO.getApodo(), null)) {
+                    result.addError(new FieldError("usuarioDTO", "apodo",
+                            messageSource.getMessage("usuario.apodo.unique", null, Locale.getDefault())));
+                }
+            }
+            case "nombre" -> {
+                if (usuarioDTO.getNombre() == null || usuarioDTO.getNombre().trim().isEmpty()) {
+                    result.addError(new FieldError("usuarioDTO", "nombre",
+                            messageSource.getMessage("usuario.nombre.required", null, Locale.getDefault())));
+                }
+            }
+            case "apellido" -> {
+                if (usuarioDTO.getApellido() == null || usuarioDTO.getApellido().trim().isEmpty()) {
+                    result.addError(new FieldError("usuarioDTO", "apellido",
+                            messageSource.getMessage("usuario.apellido.required", null, Locale.getDefault())));
+                }
+            }
+            case "email" -> {
+                if (usuarioDTO.getEmail() == null || usuarioDTO.getEmail().trim().isEmpty()) {
+                    result.addError(new FieldError("usuarioDTO", "email",
+                            messageSource.getMessage("usuario.email.required", null, Locale.getDefault())));
+                } else if (!usuarioDTO.getEmail().matches("^[\\w-\\.]+@([\\w-]+\\.)+[\\w-]{2,4}$")) {
+                    result.addError(new FieldError("usuarioDTO", "email",
+                            messageSource.getMessage("usuario.email.invalid", null, Locale.getDefault())));
+                } else if (!uniqueEmailValidator.isValid(usuarioDTO.getEmail(), null)) {
+                    result.addError(new FieldError("usuarioDTO", "email",
+                            messageSource.getMessage("usuario.email.unique", null, Locale.getDefault())));
+                }
+            }
+            case "password" -> {
+                if (usuarioDTO.getPassword() == null || usuarioDTO.getPassword().trim().isEmpty()) {
+                    result.addError(new FieldError("usuarioDTO", "password",
+                            messageSource.getMessage("usuario.password.required", null, Locale.getDefault())));
+                } else if (!strongPasswordValidator.isValid(usuarioDTO.getPassword(), null)) {
+                    result.addError(new FieldError("usuarioDTO", "password",
+                            messageSource.getMessage("usuario.password.weak", null, Locale.getDefault())));
+                }
+            }
+            // Rol no tiene validaciones específicas en tu DTO más allá de no ser nulo
+        }
+    }
 }

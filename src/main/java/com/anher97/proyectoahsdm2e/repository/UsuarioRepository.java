@@ -17,4 +17,7 @@ public interface UsuarioRepository extends JpaRepository<Usuario, Integer> {
     List<Usuario> findAllByEmailAndBorradoFalse(String email);
     List<Usuario> findAllByApodoAndBorradoFalse(String apodo);
 
+    boolean existsByApodo(String apodo);
+
+    boolean existsByEmail(String email);
 }

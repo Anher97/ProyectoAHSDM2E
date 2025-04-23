@@ -20,4 +20,5 @@ export default defineConfig({
   server: {
     // Aquí ya no es necesario el proxy
   },
+
 });
