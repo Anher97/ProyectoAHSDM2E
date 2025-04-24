@@ -20,11 +20,11 @@ public class Valoracion {
     private int idValoracion;
 
     @ManyToOne
-    @JoinColumn(name = "id_camion", nullable = false)
+    @JoinColumn(name = "id_camion")
     private Camion camion;
 
     @ManyToOne
-    @JoinColumn(name = "id_usuario", nullable = false)
+    @JoinColumn(name = "id_usuario")
     private Usuario usuario;
 
     @Column(name = "comentario")
@@ -32,4 +32,11 @@ public class Valoracion {
 
     @Column(name = "puntuacion", nullable = false)
     private int puntuacion; // De 1 a 5, por ejemplo
+
+    public Valoracion(Camion camion, Usuario usuario, String comentario, int puntuacion) {
+        this.camion = camion;
+        this.usuario = usuario;
+        this.comentario = comentario;
+        this.puntuacion = puntuacion;
+    }
 }

@@ -14,6 +14,10 @@ import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * Servicio encargado de gestionar las operaciones relacionadas con los alquileres de camiones.
+ * Este servicio proporciona métodos para realizar, obtener y actualizar los alquileres, así como consultar los alquileres de un camión o un usuario específico.
+ */
 @Service
 public class AlquilerService {
 
@@ -21,6 +25,13 @@ public class AlquilerService {
     private final UsuarioRepository usuarioRepository;
     private final CamionRepository camionRepository;
 
+    /**
+     * Constructor que inyecta las dependencias necesarias para el servicio de alquiler.
+     *
+     * @param alquilerRepository El repositorio de alquileres.
+     * @param usuarioRepository  El repositorio de usuarios.
+     * @param camionRepository   El repositorio de camiones.
+     */
     @Autowired
     public AlquilerService(AlquilerRepository alquilerRepository, UsuarioRepository usuarioRepository, CamionRepository camionRepository) {
         this.alquilerRepository = alquilerRepository;
@@ -28,6 +39,18 @@ public class AlquilerService {
         this.camionRepository = camionRepository;
     }
 
+    /**
+     * Realiza un alquiler de un camión a un usuario. El alquiler solo se puede realizar si el camión está disponible
+     * y las fechas proporcionadas son válidas.
+     *
+     * @param usuarioId  El ID del usuario que realiza el alquiler.
+     * @param camionId   El ID del camión a alquilar.
+     * @param fechaInicio La fecha de inicio del alquiler.
+     * @param fechaFin    La fecha de fin del alquiler.
+     * @return El alquiler realizado con los detalles correspondientes.
+     * @throws IllegalArgumentException Si el usuario o el camión no existen, o si las fechas de alquiler no son válidas.
+     * @throws IllegalStateException    Si el camión no está disponible.
+     */
     public Alquiler realizarAlquiler(int usuarioId, int camionId, LocalDate fechaInicio, LocalDate fechaFin) {
         Optional<Usuario> usuarioOpt = usuarioRepository.findById(usuarioId);
         Optional<Camion> camionOpt = camionRepository.findById(camionId);
@@ -66,16 +89,38 @@ public class AlquilerService {
         return alquilerRepository.save(alquiler);
     }
 
+    /**
+     * Obtiene un alquiler por su ID.
+     *
+     * @param alquilerId El ID del alquiler.
+     * @return El alquiler correspondiente al ID proporcionado.
+     * @throws IllegalArgumentException Si no se encuentra un alquiler con el ID proporcionado.
+     */
     public Alquiler obtenerAlquiler(int alquilerId) {
         return alquilerRepository.findById(alquilerId).orElseThrow(() -> new IllegalArgumentException("Alquiler no encontrado"));
     }
 
+    /**
+     * Cambia el estado de un alquiler.
+     *
+     * @param alquilerId  El ID del alquiler.
+     * @param nuevoEstado El nuevo estado del alquiler.
+     * @return El alquiler actualizado con el nuevo estado.
+     * @throws IllegalArgumentException Si no se encuentra un alquiler con el ID proporcionado.
+     */
     public Alquiler cambiarEstado(int alquilerId, Alquiler.Estado nuevoEstado) {
         Alquiler alquiler = obtenerAlquiler(alquilerId);
         alquiler.setEstado(nuevoEstado);
         return alquilerRepository.save(alquiler);
     }
 
+    /**
+     * Obtiene todos los alquileres asociados a un camión específico.
+     *
+     * @param camionId El ID del camión.
+     * @return Una lista de alquileres asociados al camión.
+     * @throws IllegalArgumentException Si no se encuentra un camión con el ID proporcionado.
+     */
     public List<Alquiler> obtenerAlquileresPorCamion(int camionId) {
         Optional<Camion> camionOpt = camionRepository.findById(camionId);
         if (camionOpt.isEmpty()) {
@@ -83,10 +128,16 @@ public class AlquilerService {
         }
 
         Camion camion = camionOpt.get();
-        return alquilerRepository.findByCamion(camion);
-        // Usa el método actualizado que toma un Camion como argumento
+        return alquilerRepository.findByCamion(camion);  // Usa el método actualizado que toma un Camion como argumento
     }
 
+    /**
+     * Obtiene todos los alquileres asociados a un usuario específico.
+     *
+     * @param usuarioId El ID del usuario.
+     * @return Una lista de alquileres asociados al usuario.
+     * @throws IllegalArgumentException Si no se encuentra un usuario con el ID proporcionado.
+     */
     public List<Alquiler> obtenerAlquileresPorUsuario(int usuarioId) {
         Optional<Usuario> usuarioOpt = usuarioRepository.findById(usuarioId);
         if (usuarioOpt.isEmpty()) {
@@ -96,5 +147,4 @@ public class AlquilerService {
         Usuario usuario = usuarioOpt.get();
         return alquilerRepository.findByUsuario(usuario);  // Usa el método actualizado que toma un Usuario como argumento
     }
-
 }
