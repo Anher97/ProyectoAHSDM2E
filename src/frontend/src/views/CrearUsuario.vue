@@ -279,7 +279,7 @@ const crearUsuario = async () => {
     formData.append('username', nuevoUsuario.value.apodo)
     formData.append('password', nuevoUsuario.value.password)
 
-    await axios.post('http://localhost:8080/login', formData, {
+    await axios.post('http://localhost:8080/api/login', formData, {
       withCredentials: true,
       headers: {'Content-Type': 'application/x-www-form-urlencoded'}
     })

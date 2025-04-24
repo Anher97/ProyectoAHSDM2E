@@ -34,7 +34,7 @@ public class CamionControllerTest {
     @Test
     void testGetCamionById() throws Exception {
         // Usamos el constructor adecuado para Camion, con los campos correctos
-        Camion camion = new Camion("Marca1", "Modelo1", 2020, 100.0, true, "Descripción del camion");
+        Camion camion = new Camion("Marca1", "Modelo1", 2020, 100.0, true, "Descripción del camion", null);
         camion.setIdCamion(1); // Asignamos el ID explícitamente
 
         // Simulamos el servicio para que devuelva el camion con id 1
@@ -69,7 +69,7 @@ public class CamionControllerTest {
     @Test
     void testCreateCamion() throws Exception {
         // Creamos el camión con los datos correctos
-        Camion camion = new Camion("Marca Nuevo", "Modelo Nuevo", 2023, 150.0, true, "Nuevo camión para pruebas");
+        Camion camion = new Camion("Marca Nuevo", "Modelo Nuevo", 2023, 150.0, true, "Nuevo camión para pruebas", null);
         camion.setIdCamion(1); // Asignamos el ID explícitamente
 
         // Simulamos la respuesta del servicio de crear un camión

@@ -69,9 +69,9 @@ public class DataInitializer implements CommandLineRunner {
         // Verificar si ya existen camiones, para evitar duplicados
         if (camionRepository.count() == 0) {
             // Insertar camiones de prueba
-            camionRepository.save(new Camion("Mercedes", "Actros", 2020, 120.0, true, "Camión de carga pesada, ideal para transporte largo."));
-            camionRepository.save(new Camion("Volvo", "FH16", 2021, 150.0, true, "Camión con capacidad para 40 toneladas."));
-            camionRepository.save(new Camion("Scania", "R450", 2022, 180.0, false, "Camión con capacidad para 50 toneladas."));
+            camionRepository.save(new Camion("Mercedes", "Actros", 2020, 120.0, true, "Camión de carga pesada, ideal para transporte largo.", "Mercedes_Actros.jpg"));
+            camionRepository.save(new Camion("Volvo", "FH16", 2021, 150.0, true, "Camión con capacidad para 40 toneladas.", "Volvo_FH16.jpg"));
+            camionRepository.save(new Camion("Scania", "R450", 2022, 180.0, false, "Camión con capacidad para 50 toneladas.", "Scania_R450.jpg"));
         }
 
         // Verificar si ya existen alquileres, para evitar duplicados

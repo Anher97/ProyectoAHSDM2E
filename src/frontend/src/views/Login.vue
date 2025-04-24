@@ -40,6 +40,7 @@ export default {
         // Si la autenticación es exitosa, actualizar el estado en Vuex
         if (response.status === 200) {
           this.$store.dispatch('login'); // Activa el estado de usuario logueado
+
           this.$router.push('/');  // Redirige a la página principal o alguna otra vista
         }
       } catch (error) {

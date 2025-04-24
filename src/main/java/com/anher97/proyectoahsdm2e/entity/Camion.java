@@ -43,12 +43,16 @@ public class Camion {
     @Column(name = "borrado", nullable = false)
     private boolean borrado = false;
 
-    public Camion(String marca, String modelo, int anio, double precioPorDia, boolean disponibilidad, String descripcion) {
+    @Column(name = "imagen")
+    private String imagen;
+
+    public Camion(String marca, String modelo, int anio, double precioPorDia, boolean disponibilidad, String descripcion, String imagen) {
         this.marca = marca;
         this.modelo = modelo;
         this.anio = anio;
         this.precioPorDia = precioPorDia;
         this.disponibilidad = disponibilidad;
         this.descripcion = descripcion;
+        this.imagen = imagen;
     }
 }

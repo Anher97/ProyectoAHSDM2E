@@ -95,8 +95,8 @@ public class SecurityConfig {
                         .requestMatchers("/webjars/**").permitAll()
 
                         // Rutas que requieren roles
-                        .requestMatchers("/api/usuarios/actual").hasRole("ADMINISTRADOR")
-                        .requestMatchers("/api/usuarios/actual").hasRole("EMPLEADO")
+                        .requestMatchers("/api/usuarios/actual").hasAnyRole("ADMINISTRADOR", "EMPLEADO", "USUARIO")
+                        .requestMatchers("/img/**").hasRole("ADMINISTRADOR")
 
                         .anyRequest().authenticated() // Requiere autenticación para cualquier otra ruta
                 )
