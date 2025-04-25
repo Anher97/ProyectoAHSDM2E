@@ -34,12 +34,16 @@ export default {
         // Enviar las credenciales al backend
         const response = await axios.post('http://localhost:8080/api/login', {
           username: this.apodo,
-          password: this.password
+          password: this.password,
         }, { withCredentials: true });
 
         // Si la autenticación es exitosa, actualizar el estado en Vuex
         if (response.status === 200) {
-          this.$store.dispatch('login'); // Activa el estado de usuario logueado
+          // Aquí es donde se envían los datos del usuario después de un login exitoso
+          this.$store.dispatch('login', {
+            apodo: this.apodo,  // Pasa el apodo de usuario
+            rol: response.data.rol,  // Aquí se asume que el backend devuelve el rol
+          });
 
           this.$router.push('/');  // Redirige a la página principal o alguna otra vista
         }

@@ -96,7 +96,7 @@ public class SecurityConfig {
 
                         // Rutas que requieren roles
                         .requestMatchers("/api/usuarios/actual").hasAnyRole("ADMINISTRADOR", "EMPLEADO", "USUARIO")
-                        .requestMatchers("/img/**").hasRole("ADMINISTRADOR")
+                        .requestMatchers("/img/**").permitAll()
 
                         .anyRequest().authenticated() // Requiere autenticación para cualquier otra ruta
                 )

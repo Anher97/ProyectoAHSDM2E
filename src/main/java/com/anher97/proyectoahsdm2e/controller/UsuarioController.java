@@ -8,12 +8,14 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.validation.BindingResult;
 import org.springframework.validation.FieldError;
@@ -23,6 +25,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 /**
  * Controlador encargado de manejar las peticiones relacionadas con los usuarios.
@@ -232,7 +235,7 @@ public class UsuarioController {
     )
     public ResponseEntity<Usuario> getUsuarioActual(Authentication authentication) {
         Usuario usuario = usuarioService.getUsuarioActual(authentication.getName());
-        return new ResponseEntity<>(usuario, HttpStatus.OK);
+        return ResponseEntity.ok(usuario);
     }
 
     /**
@@ -380,5 +383,35 @@ public class UsuarioController {
             errores.put(error.getField(), error.getDefaultMessage());
         }
         return errores;
+    }
+
+    @GetMapping("/detalles")
+    public ResponseEntity<Map<String, String>> getUserDetails(HttpSession session) {
+        // Obtén los detalles del usuario desde la sesión
+        String apodo = (String) session.getAttribute("apodo");
+        String rol = (String) session.getAttribute("rol");
+
+        Map<String, String> userDetails = new HashMap<>();
+        userDetails.put("apodo", apodo);
+        userDetails.put("rol", rol);
+
+        return ResponseEntity.ok(userDetails);
+    }
+
+    @GetMapping("/check-session")
+    public Map<String, Object> checkSession(Authentication authentication) {
+        Map<String, Object> response = new HashMap<>();
+
+        if (authentication != null && authentication.isAuthenticated()) {
+            response.put("isLoggedIn", true);
+            response.put("apodo", authentication.getName());  // Nombre de usuario (apodo)
+            response.put("rol", authentication.getAuthorities().stream()
+                    .map(GrantedAuthority::getAuthority)
+                    .collect(Collectors.toList())); // Roles del usuario
+        } else {
+            response.put("isLoggedIn", false);
+        }
+
+        return response;
     }
 }

@@ -24,7 +24,7 @@ public class Usuario {
     private int idUsuario;
 
     @NotBlank
-    @Column(name = "apodo", nullable = false)
+    @Column(name = "apodo", nullable = false, columnDefinition = "varchar(255) binary") // Para que sea case sensitive
     private String apodo;
 
     @NotBlank
@@ -37,7 +37,7 @@ public class Usuario {
 
     @Email
     @NotBlank
-    @Column(name = "email", nullable = false)
+    @Column(name = "email", nullable = false, columnDefinition = "varchar(255) binary") // Para que sea case sensitive
     private String email;
 
     @NotBlank

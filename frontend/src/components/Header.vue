@@ -12,6 +12,8 @@
         </ul>
       </nav>
       <nav v-if="isLoggedIn">
+        <p><strong>¡Bienvenido! {{ apodoUsuario }} </strong></p>
+        <p><strong>Rol: {{ rolUsuario }}</strong></p>
         <ul>
           <li>
             <router-link to="/usuarios">Usuarios</router-link>
@@ -31,14 +33,31 @@
 <script>
 
 import {mapGetters} from 'vuex';
+import axios from "axios";
 
 export default {
   name: 'Header',
 
+  mounted() {
+    this.fetchDetallesUsuario();
+  },
+
+  methods: {
+    async fetchDetallesUsuario() {
+      try {
+        const response = await axios.get('/api/usuarios/detalles'); // Llamada al endpoint en Spring Boot
+        const { apodo, rol } = response.data;
+
+        this.$store.commit('setDetallesUsuario', { apodo: apodo, rol: rol });
+      } catch (error) {
+        console.error('Error fetching user details:', error);
+      }
+    },
+  },
 
   computed: {
-    ...mapGetters(['isLoggedIn'])
-  }
+    ...mapGetters(['isLoggedIn', 'apodoUsuario', 'rolUsuario']),
+  },
 }
 </script>
 
