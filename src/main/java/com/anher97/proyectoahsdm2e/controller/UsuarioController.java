@@ -223,7 +223,6 @@ public class UsuarioController {
      * @param authentication El objeto de autenticación que contiene la información del usuario logueado.
      * @return {@link ResponseEntity} con el usuario actual o HTTP 404 si el usuario no se encuentra.
      */
-    @PreAuthorize("hasRole('ADMINISTRADOR') or hasRole('USUARIO')")
     @GetMapping("/actual")
     @Operation(
             summary = "Obtener el usuario autenticado",
@@ -233,9 +232,12 @@ public class UsuarioController {
                     @ApiResponse(responseCode = "403", description = "Acceso denegado")
             }
     )
-    public ResponseEntity<Usuario> getUsuarioActual(Authentication authentication) {
+    public ResponseEntity<Map<String, String>> getUsuarioActual(Authentication authentication) {
         Usuario usuario = usuarioService.getUsuarioActual(authentication.getName());
-        return ResponseEntity.ok(usuario);
+        Map<String, String> userDetails = new HashMap<>();
+        userDetails.put("apodo", usuario.getApodo());
+        userDetails.put("rol", usuario.getRol().toString());
+        return ResponseEntity.ok(userDetails);
     }
 
     /**
@@ -383,35 +385,5 @@ public class UsuarioController {
             errores.put(error.getField(), error.getDefaultMessage());
         }
         return errores;
-    }
-
-    @GetMapping("/detalles")
-    public ResponseEntity<Map<String, String>> getUserDetails(HttpSession session) {
-        // Obtén los detalles del usuario desde la sesión
-        String apodo = (String) session.getAttribute("apodo");
-        String rol = (String) session.getAttribute("rol");
-
-        Map<String, String> userDetails = new HashMap<>();
-        userDetails.put("apodo", apodo);
-        userDetails.put("rol", rol);
-
-        return ResponseEntity.ok(userDetails);
-    }
-
-    @GetMapping("/check-session")
-    public Map<String, Object> checkSession(Authentication authentication) {
-        Map<String, Object> response = new HashMap<>();
-
-        if (authentication != null && authentication.isAuthenticated()) {
-            response.put("isLoggedIn", true);
-            response.put("apodo", authentication.getName());  // Nombre de usuario (apodo)
-            response.put("rol", authentication.getAuthorities().stream()
-                    .map(GrantedAuthority::getAuthority)
-                    .collect(Collectors.toList())); // Roles del usuario
-        } else {
-            response.put("isLoggedIn", false);
-        }
-
-        return response;
     }
 }

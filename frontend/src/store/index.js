@@ -1,82 +1,52 @@
+// src/store.js
 import { createStore } from 'vuex';
-import axios from "axios";
+import {jwtDecode} from 'jwt-decode';
 
-const store = createStore({
+export default createStore({
     state: {
-        isLoggedIn: false,
-        apodoUsuario: null,
-        rolUsuario: null,
+        token: localStorage.getItem('token') || null,
+        apodo: null,
+        rol: null,
     },
     mutations: {
-        setDetallesUsuario(state, { apodo, rol }) {
-            state.apodoUsuario = apodo;
-            state.rolUsuario = rol;
-            state.isLoggedIn = true;
+        SET_USER(state, { apodo, rol, token }) {
+            state.apodo = apodo;
+            state.rol = rol;
+            state.token = token;
         },
-        logout(state) {
-            state.isLoggedIn = false;
-            state.apodoUsuario = null;
-            state.rolUsuario = null;
-        },
-        setLoggedIn(state, value) {
-            state.isLoggedIn = value;
+        LOGOUT(state) {
+            state.apodo = null;
+            state.rol = null;
+            state.token = null;
         },
     },
     actions: {
-        // Definimos la acción login
-        async login({ commit }, { apodo, rol }) {
-            try {
-                // Se simula una llamada a la API para autenticar al usuario
-                // Esto lo puedes reemplazar con una solicitud real si es necesario
-                commit('setDetallesUsuario', { apodo, rol });
-                commit('setLoggedIn', true);
-            } catch (error) {
-                console.error('Error en el login:', error);
-            }
+        login({ commit }, { apodo, rol, token }) {
+            commit('SET_USER', { apodo, rol, token });
+            localStorage.setItem('token', token);
         },
-
-        async logout({ commit }) {
-            try {
-                // Llamar al backend para hacer logout (si es necesario)
-                await fetch('http://localhost:8080/logout', {
-                    method: 'POST',
-                    credentials: 'include', // Para enviar cookies, si es necesario
-                });
-
-                // Restablecer el estado de Vuex después de logout
-                commit('logout');
-                this.$router.push('/');
-            } catch (error) {
-                console.error('Error al hacer logout:', error);
-            }
+        logout({ commit }) {
+            commit('LOGOUT');
+            localStorage.removeItem('token');
         },
-
-        async checkSession({ commit }) {
-            try {
-                const response = await axios.get('http://localhost:8080/check-session', {
-                    withCredentials: true, // Asegúrate de que las cookies se envíen
-                });
-
-                // Verificamos si el backend indica que el usuario está logueado
-                if (response.data.isLoggedIn) {
-                    commit('setLoggedIn', true);
-                    commit('setDetallesUsuario', {
-                        apodo: response.data.apodo,
-                        rol: response.data.rol,
-                    });
-                } else {
-                    commit('setLoggedIn', false);
+        checkSession({ commit }) {
+            const token = localStorage.getItem('token');
+            if (token) {
+                try {
+                    const decoded = jwtDecode(token);
+                    const { apodo, rol } = decoded;
+                    commit('SET_USER', { apodo, rol, token });
+                } catch (error) {
+                    console.error('Token inválido:', error);
+                    commit('LOGOUT');
                 }
-            } catch (error) {
-                console.error('Error al verificar la sesión:', error);
             }
-        },
+        }
     },
     getters: {
-        apodoUsuario: state => state.apodoUsuario,
-        rolUsuario: state => state.rolUsuario,
-        isLoggedIn: state => state.isLoggedIn,
-    },
+        isLoggedIn: state => !!state.token,
+        apodoUsuario: state => state.apodo,
+        rolUsuario: state => state.rol,
+        getToken: state => state.token,
+    }
 });
-
-export default store;

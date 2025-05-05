@@ -17,7 +17,7 @@
 
 <script>
 import axios from 'axios';
-import { mapActions } from 'vuex';
+import {jwtDecode} from 'jwt-decode'; // ✅ IMPORTACIÓN CORRECTA
 
 export default {
   data() {
@@ -27,37 +27,38 @@ export default {
     };
   },
   methods: {
-    ...mapActions(['login']), // Llamar a la acción login desde Vuex
-
     async login() {
       try {
-        // Enviar las credenciales al backend
-        const response = await axios.post('http://localhost:8080/api/login', {
+        const response = await axios.post('http://localhost:8080/api/auth/login', {
           username: this.apodo,
           password: this.password,
-        }, { withCredentials: true });
+        });
 
-        // Si la autenticación es exitosa, actualizar el estado en Vuex
         if (response.status === 200) {
-          // Aquí es donde se envían los datos del usuario después de un login exitoso
-          this.$store.dispatch('login', {
-            apodo: this.apodo,  // Pasa el apodo de usuario
-            rol: response.data.rol,  // Aquí se asume que el backend devuelve el rol
-          });
+          const { token } = response.data;
 
-          this.$router.push('/');  // Redirige a la página principal o alguna otra vista
+          // ✅ DECODIFICAMOS EL TOKEN PARA EXTRAER APODO Y ROL
+          const decoded = jwtDecode(token);
+          const { apodo, rol } = decoded;
+
+          // ✅ GUARDAMOS TODO EN EL STORE
+          this.$store.dispatch('login', { apodo, rol, token });
+
+          // ✅ REDIRIGIMOS
+          this.$router.push('/');
+        } else {
+          alert('Login failed: Usuario o contraseña incorrectos');
         }
       } catch (error) {
-        console.error('Login failed:', error); // Manejo de errores
+        console.error('Login failed:', error);
         alert('Login failed: ' + (error.response ? error.response.data.message : error.message));
       }
     }
-  }
+  },
 };
 </script>
 
 <style scoped>
-/* Estilos del formulario de login */
 .login-container {
   width: 300px;
   margin: auto;

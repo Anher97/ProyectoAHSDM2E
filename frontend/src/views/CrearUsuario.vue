@@ -295,7 +295,7 @@ const crearUsuario = async () => {
 
     // Redireccionar después de un breve delay para que el usuario vea el mensaje de éxito
     setTimeout(() => {
-      store.dispatch('login')
+      this.$store.dispatch('login')
       router.push('/')
     }, 1500)
   } catch (error) {

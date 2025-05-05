@@ -1,8 +1,8 @@
-package com.anher97.proyectoahsdm2e.config;
+package com.anher97.proyectoahsdm2e.security;
 
 import com.anher97.proyectoahsdm2e.exception.CustomAccessDeniedHandler;
-import com.anher97.proyectoahsdm2e.security.CustomAuthenticationFailureHandler;
-import com.anher97.proyectoahsdm2e.security.CustomUserDetailsService;
+import com.anher97.proyectoahsdm2e.security.jwt.JwtAuthenticationFilter;
+import com.anher97.proyectoahsdm2e.security.jwt.JwtUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -14,6 +14,7 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
@@ -38,17 +39,22 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 public class SecurityConfig {
 
     private final CustomAccessDeniedHandler accessDeniedHandler;
+    private final JwtUtil jwtUtil;
+    private final CustomUserDetailsService userDetailsService;
+    private final CustomAuthenticationFailureHandler failureHandler;
 
-    @Autowired
-    private CustomAuthenticationFailureHandler failureHandler;
 
     /**
      * Constructor que inyecta el servicio personalizado de detalles de usuario.
      *
      * @param accessDeniedHandler accessDeniedHandler El manejador de acceso denegado personalizado.
      */
-    public SecurityConfig(CustomAccessDeniedHandler accessDeniedHandler) {
+    @Autowired
+    public SecurityConfig(CustomAccessDeniedHandler accessDeniedHandler, JwtUtil jwtUtil, CustomUserDetailsService userDetailsService, CustomAuthenticationFailureHandler failureHandler) {
         this.accessDeniedHandler = accessDeniedHandler;
+        this.jwtUtil = jwtUtil;
+        this.userDetailsService = userDetailsService;
+        this.failureHandler = failureHandler;
     }
 
     /**
@@ -80,7 +86,7 @@ public class SecurityConfig {
                         )
                 )
                 .authorizeHttpRequests(authz -> authz
-
+                        .requestMatchers("/**").permitAll()
                         .requestMatchers("/login").permitAll()
                         .requestMatchers("/api/public/**").permitAll()
                         .requestMatchers("/api/camiones").permitAll()
@@ -98,29 +104,14 @@ public class SecurityConfig {
                         .requestMatchers("/api/usuarios/actual").hasAnyRole("ADMINISTRADOR", "EMPLEADO", "USUARIO")
                         .requestMatchers("/img/**").permitAll()
 
-                        .anyRequest().authenticated() // Requiere autenticación para cualquier otra ruta
-                )
-                .formLogin(form -> form
-                        .loginProcessingUrl("/login")
-                        .defaultSuccessUrl("/swagger-ui/index.html", true) // Redirige a Swagger UI después del login
-                        .failureHandler(failureHandler)
-                        .permitAll()
+                        .anyRequest().authenticated() // Requiere autenticación para cualquier otra rutaac
                 )
                 .exceptionHandling(exceptions -> exceptions
                         .accessDeniedHandler(accessDeniedHandler)
                 )
-                .logout(logout -> logout
-                        .logoutUrl("/logout")
-                        .logoutSuccessUrl("/login")
-                        .clearAuthentication(true)
-                        .invalidateHttpSession(true)
-                        .deleteCookies("JSESSIONID")
-                )
-                .sessionManagement(session -> session
-                        .invalidSessionUrl("/login")
-                        .maximumSessions(1)
-                        .maxSessionsPreventsLogin(true)
-                );
+                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .addFilterBefore(new JwtAuthenticationFilter(jwtUtil, userDetailsService), UsernamePasswordAuthenticationFilter.class);
+
         return http.build();
     }
 
@@ -173,6 +164,7 @@ public class SecurityConfig {
         // ✅ REGISTRA todas las rutas necesarias:
         source.registerCorsConfiguration("/api/**", corsConfig); // <-- ESTA FALTABA PARA LAS PETICIONES
         source.registerCorsConfiguration("/login", corsConfig);
+        source.registerCorsConfiguration("/check-session", corsConfig);
         source.registerCorsConfiguration("/logout", corsConfig); // <-- opcional pero útil
         source.registerCorsConfiguration("/swagger-ui/**", corsConfig);  // CORS para Swagger UI
         source.registerCorsConfiguration("/v3/api-docs/**", corsConfig);  // CORS para Swagger Docs
