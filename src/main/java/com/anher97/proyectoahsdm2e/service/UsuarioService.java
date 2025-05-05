@@ -179,7 +179,7 @@ public class UsuarioService {
     public List<Usuario> getAllUsuarios() {
         return usuarioRepository.findAll()
                 .stream()
-                .filter(usuario -> !usuario.isBorrado())
+//                .filter(usuario -> !usuario.isBorrado()) // Filtrar usuarios borrados
                 .toList();
     }
 

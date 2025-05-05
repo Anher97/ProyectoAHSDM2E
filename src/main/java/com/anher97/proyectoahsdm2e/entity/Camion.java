@@ -14,7 +14,11 @@ import java.util.List;
 @AllArgsConstructor
 @NoArgsConstructor
 @Entity
-@Table(name = "camiones")
+@Table(
+        name = "camiones",
+        uniqueConstraints = @UniqueConstraint(columnNames = {"marca", "modelo"})
+)
+
 public class Camion {
 
     @Id

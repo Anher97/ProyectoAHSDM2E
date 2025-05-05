@@ -11,6 +11,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
+import java.util.Optional;
 
 /**
  * Controlador encargado de manejar las peticiones relacionadas con los camiones.
@@ -75,11 +76,15 @@ public class CamionController {
                     @ApiResponse(responseCode = "400", description = "Solicitud incorrecta")
             }
     )
-    public ResponseEntity<Camion> createCamion(
-            @RequestBody @Parameter(description = "Objeto Camion que se desea crear") Camion camion) {
-        Camion nuevoCamion = camionService.saveCamion(camion);
-        return ResponseEntity.status(201).body(nuevoCamion);
+    public ResponseEntity<?> createCamion(@RequestBody Camion camion) {
+        try {
+            Camion nuevoCamion = camionService.saveCamion(camion);
+            return ResponseEntity.status(201).body(nuevoCamion);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
+        }
     }
+
 
     /**
      * Obtiene una lista de todos los camiones en el sistema.
@@ -126,4 +131,11 @@ public class CamionController {
         String mensaje = camionService.deleteCamion(id);
         return ResponseEntity.ok(Map.of("message", mensaje));
     }
+
+    @GetMapping("/marca-modelo")
+    public ResponseEntity<Camion> getByMarcaYModelo(@RequestParam String marca, @RequestParam String modelo) {
+        Camion camion = camionService.getCamionByMarcaYModelo(marca, modelo);
+        return camion != null ? ResponseEntity.ok(camion) : ResponseEntity.notFound().build();
+    }
+
 }

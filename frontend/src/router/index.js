@@ -28,6 +28,12 @@ const routes = [
         meta: { requiresAuth: true, roles: ['ADMINISTRADOR', 'CLIENTE', 'EMPLEADO'] }  // Todos los roles pueden acceder
     },
     {
+        path: '/camion/:marca/:modelo',
+        name: 'DetalleCamion',
+        component: () => import('@/views/DetalleCamion.vue'),
+        meta: { requiresAuth: true, roles: ['ADMINISTRADOR', 'CLIENTE', 'EMPLEADO'] }
+    },
+    {
         path: '/login',
         component: Login,
         name: 'Login'

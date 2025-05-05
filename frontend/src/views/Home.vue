@@ -1,14 +1,17 @@
 <template>
   <div class="main">
-      <div class="camionContainer" v-for="camion in camiones" :key="camion.idCamion">
-        {{ camion.marca }} - {{ camion.modelo }} - {{ camion.anio }} -
-        <span v-if="camion.disponibilidad" class="check">✔</span>
-        <span v-else class="error">✘</span>
-        - {{ camion.precioPorDia }} - {{ camion.descripcion }}
-        <img :src="`http://localhost:8080/img/camiones/${camion.imagen}`" alt="Imagen del camion"/>
-      </div>
-
-
+    <div
+        class="camionContainer"
+        v-for="camion in camiones"
+        :key="camion.idCamion"
+        @click="verDetalle(camion)"
+    >
+      {{ camion.marca }} - {{ camion.modelo }} - {{ camion.anio }} -
+      <span v-if="camion.disponibilidad" class="check">✔</span>
+      <span v-else class="error">✘</span>
+      - {{ camion.precioPorDia }} - {{ camion.descripcion }}
+      <img :src="`http://localhost:8080/img/camiones/${camion.imagen}`" alt="Imagen del camion"/>
+    </div>
   </div>
 </template>
 
@@ -22,13 +25,25 @@ export default {
     };
   },
   mounted() {
-    api.get('/api/camiones')  // Endpoint para obtener todos los camiones
+    api.get('/api/camiones')
         .then(response => {
           this.camiones = response.data;
         })
         .catch(error => {
           console.error('Error fetching camiones:', error);
         });
+  },
+  methods: {
+    verDetalle(camion) {
+      // Navega a la ruta con marca y modelo como parámetros
+      this.$router.push({
+        name: 'DetalleCamion',
+        params: {
+          marca: encodeURIComponent(camion.marca),
+          modelo: encodeURIComponent(camion.modelo)
+        }
+      });
+    }
   }
 };
 </script>

@@ -53,6 +53,10 @@ public class CamionService {
      * @return El camión guardado o actualizado.
      */
     public Camion saveCamion(Camion camion) {
+        Optional<Camion> existente = camionRepository.findByMarcaAndModelo(camion.getMarca(), camion.getModelo());
+        if (existente.isPresent()) {
+            throw new IllegalArgumentException("Ya existe un camión con esa marca y modelo");
+        }
         return camionRepository.save(camion);
     }
 
@@ -93,4 +97,9 @@ public class CamionService {
                 .filter(camion -> !camion.isBorrado()
                 ).toList();
     }
+
+    public Camion getCamionByMarcaYModelo(String marca, String modelo) {
+        return camionRepository.findByMarcaAndModelo(marca, modelo).orElse(null);
+    }
+
 }
