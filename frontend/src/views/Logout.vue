@@ -23,9 +23,12 @@ export default {
     logout() {
       // Llamamos al logout de Vuex
       this.$store.dispatch('logout');
-      this.$router.push('/');
-      alert('Has cerrado sesión con éxito.');
 
+      // Redirigimos a la página principal después de un breve retraso para que la sesión se cierre correctamente
+      setTimeout(() => {
+        this.$router.push('/'); // O redirige a la página de inicio según lo que prefieras
+        alert('Has cerrado sesión con éxito.');
+      }, 0); // Ajusta el tiempo si es necesario
     },
     cancel() {
       // Si el usuario cancela, redirigimos a la página principal

@@ -1,4 +1,3 @@
-<!-- src/components/Header.vue -->
 <template>
   <header>
     <div class="header-content">
@@ -34,12 +33,13 @@ export default {
 
   methods: {
     logout() {
-      this.$store.dispatch('logout');
-      this.$router.push('/login');
+      this.$store.dispatch('logout'); // Llama a la acción de logout en Vuex
+      this.$router.push('/logout');  // Redirige a la vista de logout para mostrar confirmación
     },
   },
 };
 </script>
+
 
 <style scoped>
 header {

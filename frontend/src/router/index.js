@@ -1,11 +1,13 @@
 // src/router/index.js
-import {createRouter, createWebHistory} from 'vue-router';
+import { createRouter, createWebHistory } from 'vue-router';
 import Usuario from '../views/Usuario.vue';
 import Camion from '../views/Camion.vue';
 import Login from "@/views/Login.vue";
 import crearUsuario from "@/views/CrearUsuario.vue";
 import Home from "@/views/Home.vue";
 import Logout from "@/views/Logout.vue";
+import NotAuthorized from "@/views/NotAuthorized.vue";
+import store from "@/store/index.js";
 
 const routes = [
     {
@@ -16,12 +18,14 @@ const routes = [
     {
         path: '/usuarios',
         component: Usuario,
-        name: 'Usuarios'
+        name: 'Usuarios',
+        meta: { requiresAuth: true, roles: ['ADMINISTRADOR'] }  // Solo ADMIN puede acceder
     },
     {
         path: '/camiones',
         component: Camion,
-        name: 'Camiones'
+        name: 'Camiones',
+        meta: { requiresAuth: true, roles: ['ADMINISTRADOR', 'CLIENTE', 'EMPLEADO'] }  // Todos los roles pueden acceder
     },
     {
         path: '/login',
@@ -31,12 +35,18 @@ const routes = [
     {
         path: '/crear-usuario',
         component: crearUsuario,
-        name: 'CrearUsuario'
+        name: 'CrearUsuario',
+        meta: { requiresAuth: true, roles: ['ADMINISTRADOR'] }  // Solo ADMIN puede acceder
     },
     {
         path: '/logout',
         component: Logout,
         name: 'Logout'
+    },
+    {
+        path: '/not-authorized',
+        component: NotAuthorized,
+        name: 'NotAuthorized'
     }
 
 ];
@@ -46,4 +56,22 @@ const router = createRouter({
     routes
 });
 
+// Guarda global para verificar autenticación y autorización
+router.beforeEach((to, from, next) => {
+    const isLoggedIn = store.getters.isLoggedIn;  // Verifica si el usuario está logueado
+    const userRole = store.getters.rolUsuario;  // Obtiene el rol del usuario desde Vuex
+
+    // Si la ruta requiere autenticación y no está logueado
+    if (to.meta.requiresAuth && !isLoggedIn) {
+        alert("Debes estar logueado para acceder a esta ruta.");
+        return next('/login');  // Redirige a login
+    }
+
+    // Si la ruta requiere un rol específico y el usuario no tiene ese rol
+    if (to.meta.roles && !to.meta.roles.includes(userRole)) {
+        return next('/not-authorized');  // Redirige a una página de "No autorizado" (deberías crearla)
+    }
+
+    next();  // Permite el acceso
+});
 export default router;
