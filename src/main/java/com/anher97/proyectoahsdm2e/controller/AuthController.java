@@ -4,7 +4,7 @@ import com.anher97.proyectoahsdm2e.dto.JwtResponse;
 import com.anher97.proyectoahsdm2e.dto.LoginRequest;
 import com.anher97.proyectoahsdm2e.entity.Usuario;
 import com.anher97.proyectoahsdm2e.security.jwt.JwtUtil;
-import com.anher97.proyectoahsdm2e.service.UsuarioService;
+import com.anher97.proyectoahsdm2e.service.UsuarioServiceImpl;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -24,10 +24,10 @@ public class AuthController {
 
     private final AuthenticationManager authManager;
     private final JwtUtil jwtUtil;
-    private final UsuarioService usuarioService;
+    private final UsuarioServiceImpl usuarioService;
     private final PasswordEncoder passwordEncoder;
 
-    public AuthController(AuthenticationManager authManager, JwtUtil jwtUtil, UsuarioService usuarioService, PasswordEncoder passwordEncoder) {
+    public AuthController(AuthenticationManager authManager, JwtUtil jwtUtil, UsuarioServiceImpl usuarioService, PasswordEncoder passwordEncoder) {
         this.authManager = authManager;
         this.jwtUtil = jwtUtil;
         this.usuarioService = usuarioService;

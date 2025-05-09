@@ -1,6 +1,5 @@
 package com.anher97.proyectoahsdm2e.controller;
 
-import com.anher97.proyectoahsdm2e.dto.UsuarioDTO;
 import com.anher97.proyectoahsdm2e.entity.Usuario;
 import com.anher97.proyectoahsdm2e.service.UsuarioService;
 import org.junit.jupiter.api.BeforeEach;
