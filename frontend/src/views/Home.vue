@@ -6,17 +6,20 @@
           :key="camion.idCamion"
           cols="12"
           md="4"
-
       >
         <v-card
             @click="verDetalle(camion)"
-            class="hoverable d-flex flex-column h-100"
+            class="hoverable d-flex flex-column"
+            :class="{'hovered': hover === camion.idCamion}"
+            @mouseover="hover = camion.idCamion"
+            @mouseleave="hover = null"
         >
           <v-img
               :src="`http://localhost:8080/img/camiones/${camion.imagen}`"
-              height="200px"
+              :height="getImageHeight(camion.idCamion)"
               cover
-              class="bordered-img"
+              class="bordered-img transition-img"
+              @load="onImageLoad(camion.idCamion)"
           ></v-img>
 
           <v-card-title class="text-wrap">
@@ -43,12 +46,15 @@
 </template>
 
 <script>
+import { reactive } from 'vue';
 import api from '../http';
 
 export default {
   data() {
     return {
       camiones: [],
+      hover: null,
+      imageDimensions: reactive({}),
     };
   },
   mounted() {
@@ -62,6 +68,24 @@ export default {
         });
   },
   methods: {
+    onImageLoad(idCamion) {
+      const img = new Image();
+      img.src = `http://localhost:8080/img/camiones/${this.camiones.find(c => c.idCamion === idCamion).imagen}`;
+      img.onload = () => {
+        this.imageDimensions[idCamion] = { width: img.width, height: img.height };
+      };
+    },
+
+    getImageHeight(idCamion) {
+      const dimension = this.imageDimensions[idCamion];
+      if (this.hover === idCamion && dimension) {
+        return `${Math.min(dimension.height, 400)}px`;
+      } else if (dimension) {
+        return `${Math.min(dimension.height, 200)}px`;
+      }
+      return '200px';
+    },
+
     verDetalle(camion) {
       this.$router.push({
         name: 'DetalleCamion',
@@ -81,6 +105,11 @@ export default {
   border-radius: 4px;
 }
 
+/* Agregar transición suave a la altura de la imagen */
+.transition-img {
+  transition: height 1s ease-in-out; /* Duración de 0.5 segundos */
+}
+
 /* Asegura que las columnas sean de igual altura */
 .v-col {
   display: flex;
@@ -88,5 +117,17 @@ export default {
 
 .v-card {
   flex-grow: 1;
+  transition: all 1s ease-in-out;
+}
+
+.v-card.hovered {
+  transform: scale(1.05);
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+  z-index: 10;
+  margin-bottom: 20px;
+}
+
+.v-card:not(.hovered) {
+  margin-bottom: 10px;
 }
 </style>
