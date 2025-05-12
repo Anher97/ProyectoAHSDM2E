@@ -1,5 +1,6 @@
 package com.anher97.proyectoahsdm2e.controller;
 
+import com.anher97.proyectoahsdm2e.dto.ErrorResponse;
 import com.anher97.proyectoahsdm2e.dto.JwtResponse;
 import com.anher97.proyectoahsdm2e.dto.LoginRequest;
 import com.anher97.proyectoahsdm2e.entity.Usuario;
@@ -39,13 +40,13 @@ public class AuthController {
         Optional<Usuario> usuarioOpt = usuarioService.getUsuarioByApodo(request.getUsername()).stream().findFirst();
 
         if (usuarioOpt.isEmpty() || usuarioOpt.get().isBorrado()) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Usuario no encontrado o borrado");
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(new ErrorResponse("Usuario no encontrado o borrado"));
         }
 
         Usuario usuario = usuarioOpt.get();
 
         if (!passwordEncoder.matches(request.getPassword(), usuario.getPassword())) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Credenciales inválidas");
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(new ErrorResponse("Credenciales inválidas"));
         }
 
         String token = jwtUtil.generateToken(usuario.getApodo(), usuario.getRol().name());

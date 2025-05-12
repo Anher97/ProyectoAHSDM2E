@@ -76,7 +76,9 @@ export default {
         }
       } catch (error) {
         console.error('Login failed:', error);
-        alert('Login failed: ' + (error.response ? error.response.data.message : error.message));
+        // Aquí capturamos el mensaje de error del backend
+        const errorMessage = error.response ? error.response.data.message : error.message;
+        alert('Login failed: ' + errorMessage);
       }
     }
   }

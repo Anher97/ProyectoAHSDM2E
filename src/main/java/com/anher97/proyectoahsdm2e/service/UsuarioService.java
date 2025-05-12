@@ -16,6 +16,7 @@ public interface UsuarioService {
     List<Usuario> getUsuarioByApodo(String name);
     List<Usuario> getUsuarioByEmail(String email);
     List<Usuario> getAllUsuarios();
+    List<Usuario> getAllUsuariosActivos();
     boolean restaurarUsuario(int id);
     Usuario updateUsuario(int id, @Valid UsuarioDTO nuevosDatos);
     Usuario getUsuarioActual(String apodo);

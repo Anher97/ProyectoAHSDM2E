@@ -186,7 +186,7 @@ public class UsuarioController {
      *
      * @return {@link ResponseEntity} con la lista de usuarios o HTTP 204 si no hay usuarios.
      */
-    @GetMapping
+    @GetMapping("/all")
     @Operation(
             summary = "Obtener todos los usuarios",
             description = "Este método permite obtener todos los usuarios del sistema.",
@@ -207,6 +207,35 @@ public class UsuarioController {
         return new ResponseEntity<>(usuarios, HttpStatus.OK);
     }
 
+    /**
+     * Obtiene todos los usuarios activos.
+     * <p>
+     * Este método maneja las solicitudes GET para obtener una lista de todos los usuarios no borradosen el sistema.
+     * Si la lista de usuarios está vacía, se retorna HTTP 204 (No Content), de lo contrario, se retorna HTTP 200 (OK).
+     * </p>
+     *
+     * @return {@link ResponseEntity} con la lista de usuarios o HTTP 204 si no hay usuarios.
+     */
+    @GetMapping
+    @Operation(
+            summary = "Obtener todos los usuarios",
+            description = "Este método permite obtener todos los usuarios del sistema.",
+            responses = {
+                    @ApiResponse(responseCode = "200", description = "Usuarios encontrados"),
+                    @ApiResponse(responseCode = "204", description = "No hay usuarios")
+            }
+    )
+    public ResponseEntity<List<Usuario>> getAllUsuariosActivos() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        String loggedInUser = authentication.getName();
+
+        List<Usuario> usuarios = usuarioService.getAllUsuariosActivos();
+        if (usuarios.isEmpty()) {
+            return new ResponseEntity<>(HttpStatus.NO_CONTENT);
+        }
+        System.out.println("Usuario logueado: " + loggedInUser);
+        return new ResponseEntity<>(usuarios, HttpStatus.OK);
+    }
     /**
      * Obtiene el usuario actual que está autenticado.
      * <p>

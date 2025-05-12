@@ -109,7 +109,7 @@ export default {
     cargarUsuarios() {
       this.isLoading = true;
       this.errorMessage = '';
-      api.get('/api/usuarios')
+      api.get('/api/usuarios/all')
           .then(response => {
             if (Array.isArray(response.data)) {
               this.usuarios = response.data;

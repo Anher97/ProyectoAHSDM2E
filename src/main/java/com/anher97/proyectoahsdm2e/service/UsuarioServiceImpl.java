@@ -179,7 +179,18 @@ public class UsuarioServiceImpl implements UsuarioService {
     public List<Usuario> getAllUsuarios() {
         return usuarioRepository.findAll()
                 .stream()
-//                .filter(usuario -> !usuario.isBorrado()) // Filtrar usuarios borrados
+                .toList();
+    }
+
+    /**
+     * Obtiene una lista de todos los usuarios registrados en el repositorio que no hayan sido borrados.
+     *
+     * @return Una lista de todos los usuarios.
+     */
+    public List<Usuario> getAllUsuariosActivos() {
+        return usuarioRepository.findAll()
+                .stream()
+                .filter(usuario -> !usuario.isBorrado()) // Filtrar usuarios borrados
                 .toList();
     }
 
