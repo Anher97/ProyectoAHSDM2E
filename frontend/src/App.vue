@@ -6,7 +6,8 @@
       <!-- Botón para alternar tema -->
       <div class="d-flex justify-end pa-4">
         <v-btn @click="toggleTheme" color="primary" variant="outlined">
-          Cambiar a {{ isDark ? 'modo claro' : 'modo oscuro' }}
+          <!-- Usamos los iconos de MDI (sol y luna) según el tema -->
+          <v-icon>{{ isDark ? 'mdi-weather-sunny' : 'mdi-weather-night' }}</v-icon>
         </v-btn>
       </div>
 
