@@ -35,9 +35,9 @@ public class DataInitializer implements CommandLineRunner {
     /**
      * Constructor que inyecta los repositorios necesarios para la inicialización de datos.
      *
-     * @param usuarioRepository Repositorio para acceder a la entidad {@link Usuario}.
-     * @param camionRepository Repositorio para acceder a la entidad {@link Camion}.
-     * @param alquilerRepository Repositorio para acceder a la entidad {@link Alquiler}.
+     * @param usuarioRepository    Repositorio para acceder a la entidad {@link Usuario}.
+     * @param camionRepository     Repositorio para acceder a la entidad {@link Camion}.
+     * @param alquilerRepository   Repositorio para acceder a la entidad {@link Alquiler}.
      * @param valoracionRepository Repositorio para acceder a la entidad {@link Valoracion}.
      */
     public DataInitializer(UsuarioRepository usuarioRepository, CamionRepository camionRepository, AlquilerRepository alquilerRepository, ValoracionRepository valoracionRepository) {
@@ -60,10 +60,10 @@ public class DataInitializer implements CommandLineRunner {
         // Verificar si ya existen usuarios, para evitar duplicados
         if (usuarioRepository.count() == 0) {
             // Crear usuarios de prueba y guardarlos
-            usuarioRepository.save(new Usuario("Cliente1", "Juan","Pérez", "juan.perez@correo.com", passwordEncoder.encode("12345"), Usuario.Rol.CLIENTE));
+            usuarioRepository.save(new Usuario("Cliente1", "Juan", "Pérez", "juan.perez@correo.com", passwordEncoder.encode("12345"), Usuario.Rol.CLIENTE));
             usuarioRepository.save(new Usuario("Cliente2", "Ana", "García", "ana.garcia@correo.com", passwordEncoder.encode("12345"), Usuario.Rol.CLIENTE));
-            usuarioRepository.save(new Usuario("Admin","Pedro"," Rodríguez", "pedro.rodriguez@correo.com", passwordEncoder.encode("12345"), Usuario.Rol.ADMINISTRADOR));
-            usuarioRepository.save(new Usuario("Empleado","Luis"," Rodríguez", "luis.rodriguez@correo.com", passwordEncoder.encode("12345"), Usuario.Rol.EMPLEADO));
+            usuarioRepository.save(new Usuario("Admin", "Pedro", " Rodríguez", "pedro.rodriguez@correo.com", passwordEncoder.encode("12345"), Usuario.Rol.ADMINISTRADOR));
+            usuarioRepository.save(new Usuario("Empleado", "Luis", " Rodríguez", "luis.rodriguez@correo.com", passwordEncoder.encode("12345"), Usuario.Rol.EMPLEADO));
         }
 
         // Verificar si ya existen camiones, para evitar duplicados
@@ -72,6 +72,10 @@ public class DataInitializer implements CommandLineRunner {
             camionRepository.save(new Camion("Mercedes", "Actros", 2020, 120.0, true, "Camión de carga pesada, ideal para transporte largo.", "Mercedes_Actros.jpg"));
             camionRepository.save(new Camion("Volvo", "FH16", 2021, 150.0, true, "Camión con capacidad para 40 toneladas.", "Volvo_FH16.jpg"));
             camionRepository.save(new Camion("Scania", "R450", 2022, 180.0, false, "Camión con capacidad para 50 toneladas.", "Scania_R450.jpg"));
+            // Nuevos camiones añadidos:
+            camionRepository.save(new Camion("Mercedes", "Arocs", 2023, 140.0, true, "Camión diseñado para obras y transporte de materiales pesados.", "Mercedes_Arocs.jpg"));
+            camionRepository.save(new Camion("Volvo", "FMX", 2024, 160.0, true, "Camión de construcción con gran capacidad para terrenos difíciles.", "Volvo_FMX.jpg"));
+            camionRepository.save(new Camion("Scania", "S730", 2023, 200.0, false, "Camión premium de alta gama para largas distancias.", "Scania_S730.jpg"));
         }
 
         // Verificar si ya existen alquileres, para evitar duplicados
@@ -95,22 +99,47 @@ public class DataInitializer implements CommandLineRunner {
                     Alquiler.Estado.PENDIENTE  // Usar el enum Estado
             ));
         }
-
-        // Verificar si ya existen valoraciones, para evitar duplicados
         if (valoracionRepository.count() == 0) {
-            // Insertar valoraciones de prueba
-            valoracionRepository.save(new Valoracion(
-                    camionRepository.findById(1).orElse(null), // Obtener el camión por id
-                    usuarioRepository.findById(1).orElse(null), // Obtener el usuario por id
-                    "Muy buen camión, cómodo y eficiente.",
-                    4
-            ));
-            valoracionRepository.save(new Valoracion(
-                    camionRepository.findById(2).orElse(null), // Obtener el camión por id
-                    usuarioRepository.findById(2).orElse(null), // Obtener el usuario por id
-                    "Excelente camión, excelente servicio.",
-                    5
-            ));
+            Usuario cliente1 = usuarioRepository.findById(1).orElse(null);
+            Usuario cliente2 = usuarioRepository.findById(2).orElse(null);
+
+            if (cliente1 != null && cliente2 != null) {
+                for (int i = 1; i <= 6; i++) {
+                    Camion camion = camionRepository.findById(i).orElse(null);
+
+                    if (camion != null) {
+                        switch (i) {
+                            case 1 -> {
+                                valoracionRepository.save(new Valoracion(camion, cliente1, "Fantástico rendimiento en largas distancias. Muy recomendable.", 5));
+                                valoracionRepository.save(new Valoracion(camion, cliente2, "Demasiado consumo de combustible para mi gusto.", 2));
+                            }
+                            case 2 -> {
+                                valoracionRepository.save(new Valoracion(camion, cliente1, "Cómodo y fácil de manejar incluso en ciudad.", 4));
+                                valoracionRepository.save(new Valoracion(camion, cliente2, "El sistema de frenos falló en una pendiente. Peligroso.", 1));
+                                valoracionRepository.save(new Valoracion(camion, cliente1, "En general bien, aunque algo ruidoso.", 3));
+                            }
+                            case 3 -> {
+                                valoracionRepository.save(new Valoracion(camion, cliente1, "Espacioso y potente. Ideal para cargas pesadas.", 5));
+                                valoracionRepository.save(new Valoracion(camion, cliente2, "No funcionó bien el aire acondicionado. Incómodo en verano.", 2));
+                            }
+                            case 4 -> {
+                                valoracionRepository.save(new Valoracion(camion, cliente1, "Perfecto para obras, gran estabilidad y fuerza.", 5));
+                                valoracionRepository.save(new Valoracion(camion, cliente2, "No se adapta bien al terreno irregular, esperaba más.", 3));
+                                valoracionRepository.save(new Valoracion(camion, cliente1, "Buen comportamiento general. Repetiría.", 4));
+                            }
+                            case 5 -> {
+                                valoracionRepository.save(new Valoracion(camion, cliente1, "Gran capacidad de carga, y sorprendentemente ágil.", 4));
+                                valoracionRepository.save(new Valoracion(camion, cliente2, "Problemas eléctricos durante el viaje. No me gustó.", 2));
+                            }
+                            case 6 -> {
+                                valoracionRepository.save(new Valoracion(camion, cliente1, "Lujo total en la conducción. Una experiencia premium.", 5));
+                                valoracionRepository.save(new Valoracion(camion, cliente2, "Demasiado caro para lo que ofrece. No lo alquilaría otra vez.", 2));
+                                valoracionRepository.save(new Valoracion(camion, cliente1, "Perfecto para trayectos largos, aunque algo pesado.", 4));
+                            }
+                        }
+                    }
+                }
+            }
         }
     }
 }

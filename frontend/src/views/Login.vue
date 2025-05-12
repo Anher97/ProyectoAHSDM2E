@@ -1,30 +1,59 @@
 <template>
-  <div class="login-container">
-    <h2>Login</h2>
-    <form @submit.prevent="login">
-      <div>
-        <label for="apodo">Username:</label>
-        <input type="text" id="apodo" v-model="apodo" required />
-      </div>
-      <div>
-        <label for="password">Password:</label>
-        <input type="password" id="password" v-model="password" required />
-      </div>
-      <button type="submit">Login</button>
-    </form>
-  </div>
+  <v-container fluid>
+    <v-row justify="center">
+      <v-col cols="12" sm="8" md="4">
+        <v-card class="pa-4">
+          <v-card-title class="text-center text-h5">Iniciar sesión</v-card-title>
+
+          <!-- Añado una clase personalizada para el padding -->
+          <v-alert
+              v-if="wasRedirected"
+              type="error"
+              text="Debes iniciar sesión para poder acceder a este recurso."
+              class="custom-alert"
+          >
+          </v-alert>
+
+          <v-form @submit.prevent="login" v-model="valid">
+            <v-text-field
+                v-model="apodo"
+                label="Nombre de usuario"
+                outlined
+                dense
+                required
+            />
+            <v-text-field
+                v-model="password"
+                label="Contraseña"
+                type="password"
+                outlined
+                dense
+                required
+            />
+            <v-btn :disabled="!valid" color="primary" type="submit" block>Iniciar sesión</v-btn>
+          </v-form>
+        </v-card>
+      </v-col>
+    </v-row>
+  </v-container>
 </template>
 
 <script>
 import axios from 'axios';
-import {jwtDecode} from 'jwt-decode'; // ✅ IMPORTACIÓN CORRECTA
+import { jwtDecode } from 'jwt-decode';
 
 export default {
   data() {
     return {
       apodo: '',
       password: '',
+      valid: false, // Controla la validez del formulario
     };
+  },
+  computed: {
+    wasRedirected() {
+      return this.$route.query.redirected === 'true';
+    }
   },
   methods: {
     async login() {
@@ -36,15 +65,11 @@ export default {
 
         if (response.status === 200) {
           const { token } = response.data;
-
-          // ✅ DECODIFICAMOS EL TOKEN PARA EXTRAER APODO Y ROL
           const decoded = jwtDecode(token);
           const { apodo, rol } = decoded;
 
-          // ✅ GUARDAMOS TODO EN EL STORE
           this.$store.dispatch('login', { apodo, rol, token });
 
-          // ✅ REDIRIGIMOS
           this.$router.push('/');
         } else {
           alert('Login failed: Usuario o contraseña incorrectos');
@@ -54,21 +79,13 @@ export default {
         alert('Login failed: ' + (error.response ? error.response.data.message : error.message));
       }
     }
-  },
+  }
 };
 </script>
 
 <style scoped>
-.login-container {
-  width: 300px;
-  margin: auto;
-  padding: 20px;
-}
-input {
-  width: 100%;
-  margin: 10px 0;
-}
-button {
-  width: 100%;
+/* Añadir padding a v-alert */
+.custom-alert {
+margin: 10px;
 }
 </style>

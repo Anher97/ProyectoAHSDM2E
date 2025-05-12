@@ -42,7 +42,6 @@ const routes = [
         path: '/crear-usuario',
         component: crearUsuario,
         name: 'CrearUsuario',
-        meta: { requiresAuth: true, roles: ['ADMINISTRADOR'] }  // Solo ADMIN puede acceder
     },
     {
         path: '/logout',
@@ -69,8 +68,10 @@ router.beforeEach((to, from, next) => {
 
     // Si la ruta requiere autenticación y no está logueado
     if (to.meta.requiresAuth && !isLoggedIn) {
-        alert("Debes estar logueado para acceder a esta ruta.");
-        return next('/login');  // Redirige a login
+        return next({
+            path: '/login',
+            query: {redirected : 'true'} // Usamos query String
+        });  // Redirige a login
     }
 
     // Si la ruta requiere un rol específico y el usuario no tiene ese rol

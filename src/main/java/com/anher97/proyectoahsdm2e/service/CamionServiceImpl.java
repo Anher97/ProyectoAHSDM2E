@@ -13,7 +13,7 @@ import java.util.Optional;
  * Este servicio permite obtener, guardar, eliminar y listar camiones.
  */
 @Service
-public class CamionServiceImpl {
+public class CamionServiceImpl implements CamionService {
 
     private final CamionRepository camionRepository;
 

@@ -1,7 +1,9 @@
 <template>
-  <footer>
-    <p>&copy; 2025 Mi Aplicación</p>
-  </footer>
+  <v-footer>
+    <v-col class="text-center">
+      <p>&copy; 2025 CamionFlex SL</p>
+    </v-col>
+  </v-footer>
 </template>
 
 <script>
@@ -15,6 +17,8 @@ footer {
   background-color: #333;
   color: white;
   padding: 10px;
-  text-align: center;
+  width: 100%;
+  position: relative;
+  bottom: 0;
 }
 </style>

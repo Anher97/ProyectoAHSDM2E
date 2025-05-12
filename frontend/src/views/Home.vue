@@ -1,18 +1,45 @@
 <template>
-  <div class="main">
-    <div
-        class="camionContainer"
-        v-for="camion in camiones"
-        :key="camion.idCamion"
-        @click="verDetalle(camion)"
-    >
-      {{ camion.marca }} - {{ camion.modelo }} - {{ camion.anio }} -
-      <span v-if="camion.disponibilidad" class="check">✔</span>
-      <span v-else class="error">✘</span>
-      - {{ camion.precioPorDia }} - {{ camion.descripcion }}
-      <img :src="`http://localhost:8080/img/camiones/${camion.imagen}`" alt="Imagen del camion"/>
-    </div>
-  </div>
+  <v-container fluid>
+    <v-row>
+      <v-col
+          v-for="camion in camiones"
+          :key="camion.idCamion"
+          cols="12"
+          md="4"
+
+      >
+        <v-card
+            @click="verDetalle(camion)"
+            class="hoverable d-flex flex-column h-100"
+        >
+          <v-img
+              :src="`http://localhost:8080/img/camiones/${camion.imagen}`"
+              height="200px"
+              cover
+              class="bordered-img"
+          ></v-img>
+
+          <v-card-title class="text-wrap">
+            {{ camion.marca }} - {{ camion.modelo }}
+          </v-card-title>
+
+          <v-card-subtitle>
+            Año: {{ camion.anio }} <br />
+            Precio/día: ${{ camion.precioPorDia }}
+          </v-card-subtitle>
+
+          <v-card-text class="mt-auto">
+            {{ camion.descripcion }}
+            <div>
+              Disponibilidad:
+              <v-icon color="green" v-if="camion.disponibilidad">mdi-check</v-icon>
+              <v-icon color="red" v-else>mdi-close</v-icon>
+            </div>
+          </v-card-text>
+        </v-card>
+      </v-col>
+    </v-row>
+  </v-container>
 </template>
 
 <script>
@@ -21,71 +48,45 @@ import api from '../http';
 export default {
   data() {
     return {
-      camiones: []
+      camiones: [],
     };
   },
   mounted() {
-    api.get('/api/camiones')
-        .then(response => {
+    api
+        .get('/api/camiones')
+        .then((response) => {
           this.camiones = response.data;
         })
-        .catch(error => {
+        .catch((error) => {
           console.error('Error fetching camiones:', error);
         });
   },
   methods: {
     verDetalle(camion) {
-      // Navega a la ruta con marca y modelo como parámetros
       this.$router.push({
         name: 'DetalleCamion',
         params: {
           marca: encodeURIComponent(camion.marca),
-          modelo: encodeURIComponent(camion.modelo)
-        }
+          modelo: encodeURIComponent(camion.modelo),
+        },
       });
-    }
-  }
+    },
+  },
 };
 </script>
 
 <style scoped>
-.main {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); /* Hace que sea responsive */
-  gap: 20px;
-  justify-items: center;
-  padding: 20px;
-  box-sizing: border-box;
+.bordered-img {
+  border: 2px solid #ccc;
+  border-radius: 4px;
 }
 
-.camionContainer {
-  border: 1px solid #ccc;
-  padding: 15px;
-  border-radius: 10px;
-  width: 100%;
-  max-width: 400px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-  text-align: center;
-  background-color: #f9f9f9;
-  box-sizing: border-box;
+/* Asegura que las columnas sean de igual altura */
+.v-col {
+  display: flex;
 }
 
-.camionContainer img {
-  width: 100%;
-  height: 200px;
-  object-fit: cover;
-  border-radius: 8px;
-  margin-top: 10px;
+.v-card {
+  flex-grow: 1;
 }
-
-.check {
-  color: green;
-  font-size: 20px;
-}
-
-.error {
-  color: red;
-  font-size: 20px;
-}
-
 </style>

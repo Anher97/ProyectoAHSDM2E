@@ -1,66 +1,38 @@
 <template>
-  <header>
-    <div class="header-content">
-      <nav v-if="!isLoggedIn">
-        <ul>
-          <li><router-link to="/login">Login</router-link></li>
-          <li><router-link to="/crear-usuario">Crear Usuario</router-link></li>
-        </ul>
-      </nav>
+  <v-app-bar app color="primary" dark>
+    <v-toolbar-title>CamionFlex</v-toolbar-title>
 
-      <nav v-else>
-        <p><strong>¡Bienvenido! {{ apodoUsuario }}</strong></p>
-        <p><strong>Rol: {{ rolUsuario }}</strong></p>
-        <ul>
-          <li><router-link to="/usuarios">Usuarios</router-link></li>
-          <li><router-link to="/camiones">Camiones</router-link></li>
-          <li><a href="#" @click.prevent="logout">Cerrar sesión</a></li>
-        </ul>
-      </nav>
+    <v-spacer></v-spacer>
+
+    <div v-if="!isLoggedIn">
+      <v-btn to="/login" text>Login</v-btn>
+      <v-btn to="/crear-usuario" text>Crear Usuario</v-btn>
     </div>
-  </header>
+
+    <div v-else class="d-flex align-center">
+      <div class="mr-4">
+        <div><strong>Bienvenido, {{ apodoUsuario }}</strong></div>
+        <div><small>Rol: {{ rolUsuario }}</small></div>
+      </div>
+      <v-btn to="/usuarios" text>Usuarios</v-btn>
+      <v-btn to="/camiones" text>Camiones</v-btn>
+      <v-btn text @click="logout">Cerrar sesión</v-btn>
+    </div>
+  </v-app-bar>
 </template>
 
 <script>
 import { mapGetters } from 'vuex';
 
 export default {
-  name: 'Header',
-
   computed: {
     ...mapGetters(['isLoggedIn', 'apodoUsuario', 'rolUsuario']),
   },
-
   methods: {
     logout() {
-      this.$store.dispatch('logout'); // Llama a la acción de logout en Vuex
-      this.$router.push('/logout');  // Redirige a la vista de logout para mostrar confirmación
+      this.$store.dispatch('logout');
+      this.$router.push('/logout');
     },
   },
 };
 </script>
-
-
-<style scoped>
-header {
-  background-color: #f0f0f0;
-  padding: 10px;
-}
-
-.header-content {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-nav ul {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  display: flex;
-}
-
-nav ul li {
-  margin: 0 10px;
-}
-</style>
