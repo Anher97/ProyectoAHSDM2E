@@ -1,34 +1,69 @@
 <template>
-  <div>
-    <h1>Usuarios</h1>
-    <table>
-      <thead>
-      <tr>
-        <th @click="ordenarPor('apodo')">Apodo</th>
-        <th @click="ordenarPor('nombre')">Nombre</th>
-        <th @click="ordenarPor('apellido')">Apellido</th>
-        <th @click="ordenarPor('email')">Email</th>
-        <th @click="ordenarPor('password')">Password</th>
-        <th @click="ordenarPor('rol')">Rol</th>
-        <th>Acciones</th>
-      </tr>
-      </thead>
-      <tbody>
-      <tr v-for="usuario in usuarios" :key="usuario.idUsuario">
-        <td>{{ usuario.apodo }}</td>
-        <td>{{ usuario.nombre }}</td>
-        <td>{{ usuario.apellido }}</td>
-        <td>{{ usuario.email }}</td>
-        <td>{{ usuario.password }}</td>
-        <td>{{ usuario.rol }}</td>
-        <td>
-          <button class="btn-borrar" v-if="!usuario.borrado" @click="borrarUsuario(usuario.idUsuario)">Borrar</button>
-          <button class="btn-restaurar" v-if="usuario.borrado" @click="restaurarUsuario(usuario.idUsuario)">Restaurar</button>
-        </td>
-      </tr>
-      </tbody>
-    </table>
-  </div>
+  <v-container>
+    <h1 class="mb-4">Usuarios</h1>
+
+    <!-- Spinner o mensaje de carga -->
+    <v-progress-circular v-if="isLoading" indeterminate color="primary"></v-progress-circular>
+
+    <!-- Mensaje de error si no se pueden cargar los usuarios -->
+    <v-alert v-if="errorMessage" type="error" dismissible>
+      {{ errorMessage }}
+    </v-alert>
+
+    <!-- Campo de búsqueda -->
+    <v-row>
+      <v-col cols="12" md="3">
+        <v-select
+            v-model="searchField"
+            :items="searchFields"
+            label="Buscar por"
+            class="mb-4"
+        ></v-select>
+      </v-col>
+
+      <v-col cols="12" md="9">
+        <v-text-field
+            v-model="search"
+            label="Buscar"
+            class="mb-4"
+            prepend-inner-icon="mdi-magnify"
+            clearable
+        ></v-text-field>
+      </v-col>
+    </v-row>
+
+    <!-- Tabla de usuarios -->
+    <v-data-table
+        :items="filteredUsuarios"
+        :headers="headers"
+        :items-per-page="5"
+        :sort-by.sync="criterioOrden"
+        :sort-desc.sync="esDescendente"
+        class="elevation-1"
+        fixed-header
+        density="comfortable"
+    >
+      <!-- Slot para las acciones personalizadas -->
+      <template v-slot:item.acciones="{ item }">
+        <v-btn
+            v-if="!item.borrado"
+            color="error"
+            @click="borrarUsuario(item.idUsuario)"
+            size="small"
+        >
+          Borrar
+        </v-btn>
+        <v-btn
+            v-if="item.borrado"
+            color="success"
+            @click="restaurarUsuario(item.idUsuario)"
+            size="small"
+        >
+          Restaurar
+        </v-btn>
+      </template>
+    </v-data-table>
+  </v-container>
 </template>
 
 <script>
@@ -37,125 +72,96 @@ import api from '../http';
 export default {
   data() {
     return {
+      search: '',
+      searchField: 'apodo', // Campo de búsqueda seleccionado por defecto
+      searchFields: ['apodo', 'nombre', 'rol'], // Opciones de búsqueda
       usuarios: [],
-      criterioOrden: null,
-      direccionOrden: 1, // 1 = ascendente, -1 = descendente
+      isLoading: true,
+      errorMessage: '',
+      criterioOrden: ['nombre'],
+      esDescendente: false,
+      headers: [
+        { title: 'Apodo', key: 'apodo', sortable: true },
+        { title: 'Nombre', key: 'nombre', sortable: true },
+        { title: 'Apellido', key: 'apellido', sortable: true },
+        { title: 'Email', key: 'email', sortable: true },
+        { title: 'Contraseña', key: 'password', sortable: true },
+        { title: 'Rol', key: 'rol', sortable: true },
+        { title: 'Acciones', key: 'acciones', sortable: false }
+      ]
     };
   },
   mounted() {
     this.cargarUsuarios();
   },
+  computed: {
+    // Computed property para filtrar los usuarios según el campo seleccionado
+    filteredUsuarios() {
+      if (!this.search) return this.usuarios; // Si no hay búsqueda, mostrar todos los usuarios
+
+      return this.usuarios.filter(user => {
+        const value = user[this.searchField] ? user[this.searchField].toString().toLowerCase() : '';
+        return value.includes(this.search.toLowerCase()); // Compara con el valor en minúsculas
+      });
+    }
+  },
   methods: {
     cargarUsuarios() {
+      this.isLoading = true;
+      this.errorMessage = '';
       api.get('/api/usuarios')
           .then(response => {
-            this.usuarios = response.data;
+            if (Array.isArray(response.data)) {
+              this.usuarios = response.data;
+            } else {
+              this.errorMessage = 'Los datos de los usuarios no están en el formato esperado.';
+            }
+            this.isLoading = false;
           })
           .catch(error => {
             console.error('Error fetching usuarios:', error);
+            this.isLoading = false;
+            this.errorMessage = 'Hubo un error al cargar los usuarios. Intenta nuevamente más tarde.';
           });
     },
+
     borrarUsuario(id) {
       if (confirm('¿Estás seguro de que deseas borrar este usuario?')) {
         api.delete(`/api/usuarios/${id}`)
             .then(() => {
-              // No se elimina de la tabla directamente; recargamos los usuarios
               this.cargarUsuarios();
             })
             .catch(error => {
               console.error('Error al borrar usuario:', error);
+              this.errorMessage = 'Error al borrar el usuario. Intenta nuevamente más tarde.';
             });
       }
     },
+
     restaurarUsuario(id) {
       if (confirm('¿Estás seguro de que deseas restaurar este usuario?')) {
         api.put(`/api/usuarios/restaurar/${id}`)
             .then(() => {
-              // Recargamos la lista completa de usuarios después de restaurar
               this.cargarUsuarios();
             })
             .catch(error => {
               console.error('Error al restaurar usuario:', error);
+              this.errorMessage = 'Error al restaurar el usuario. Intenta nuevamente más tarde.';
             });
       }
-    },
-    ordenarPor(criterio) {
-      if (this.criterioOrden === criterio) {
-        this.direccionOrden = -this.direccionOrden; // Cambiar dirección si ya se está ordenando por este criterio
-      } else {
-        this.criterioOrden = criterio;
-        this.direccionOrden = 1; // Orden ascendente por defecto
-      }
-      this.usuarios.sort((a, b) => {
-        if (a[criterio] < b[criterio]) return -1 * this.direccionOrden;
-        if (a[criterio] > b[criterio]) return 1 * this.direccionOrden;
-        return 0;
-      });
     }
   }
 };
 </script>
 
-<style scoped>
-table {
-  border-collapse: collapse;
-  margin-top: 1rem;
-  table-layout: auto; /* Permite que el ancho de las columnas se ajuste automáticamente */
-  font: 12px sans-serif;
-}
-
-th, td {
-  padding: 0.75rem;
-  border: 1px solid #ccc;
-  text-align: left;
-  cursor: pointer;
-}
-
-th:hover {
-  background-color: #f1f1f1;
-}
-
-button {
-  color: white;
-  border: none;
-  padding: 0.4rem 0.8rem;
-  cursor: pointer;
-  border-radius: 4px;
-}
-
-button.btn-borrar {
-  background-color: #e74c3c;
-}
-
-button.btn-restaurar {
-  background-color: #2ecc71;
-}
-
-button.btn-borrar:hover {
-  background-color: #c0392b;
-}
-
-button.btn-restaurar:hover {
-  background-color: #27ae60;
-}
-
-/* Solución al problema de diseño de la página */
-body {
-  overflow-x: hidden; /* Evitar desplazamiento horizontal */
-}
-
-h1 {
-  margin-bottom: 1rem;
-}
-
-table {
-  margin-bottom: 2rem;
-}
-
-td, th {
-  max-width: 200px; /* Limita el ancho máximo para evitar que las celdas se estiren demasiado */
-  overflow: hidden;
-  text-overflow: ellipsis; /* Añade "..." cuando el texto es demasiado largo para caber */
-  white-space: nowrap; /* Evita que el texto se rompa en varias líneas */
+<style>
+.v-data-table__th {
+  background-color: #1976d2 !important;
+  color: white !important;
+  font-weight: bold;
+  font-size: 16px;
+  text-transform: uppercase;
+  text-align: center;
+  border: 1px solid black;
 }
 </style>
