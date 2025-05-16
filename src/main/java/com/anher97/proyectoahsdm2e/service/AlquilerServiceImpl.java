@@ -1,5 +1,6 @@
 package com.anher97.proyectoahsdm2e.service;
 
+import com.anher97.proyectoahsdm2e.dto.AlquilerListDTO;
 import com.anher97.proyectoahsdm2e.entity.Alquiler;
 import com.anher97.proyectoahsdm2e.entity.Camion;
 import com.anher97.proyectoahsdm2e.entity.Usuario;
@@ -13,6 +14,7 @@ import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 /**
  * Servicio encargado de gestionar las operaciones relacionadas con los alquileres de camiones.
@@ -147,4 +149,29 @@ public class AlquilerServiceImpl implements AlquilerService {
         Usuario usuario = usuarioOpt.get();
         return alquilerRepository.findByUsuario(usuario);  // Usa el método actualizado que toma un Usuario como argumento
     }
+
+    public List<AlquilerListDTO> listarAlquileres() {
+        List<Alquiler> alquileres = alquilerRepository.findAll();
+
+        return alquileres.stream().map(alquiler -> new AlquilerListDTO(
+                alquiler.getIdAlquiler(),
+                alquiler.getUsuario().getApodo(),
+                alquiler.getUsuario().getNombre() + " " + alquiler.getUsuario().getApellido(),
+                alquiler.getCamion().getModelo(),
+                alquiler.getCamion().getMarca(),
+                alquiler.getFechaInicio(),
+                alquiler.getFechaFin(),
+                alquiler.getEstado().name()
+        )).collect(Collectors.toList());
+    }
+
+
+    public void cambiarEstadoAlquiler(int idAlquiler, Alquiler.Estado nuevoEstado) {
+        Alquiler alquiler = alquilerRepository.findById(idAlquiler)
+                .orElseThrow(() -> new RuntimeException("Alquiler no encontrado"));
+
+        alquiler.setEstado(nuevoEstado);
+        alquilerRepository.save(alquiler);
+    }
+
 }

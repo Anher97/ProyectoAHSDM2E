@@ -44,7 +44,7 @@ public class Alquiler {
 
     // Enum para los estados
     public enum Estado {
-        PENDIENTE, CONFIRMADO, FINALIZADO
+        PENDIENTE, CONFIRMADO, CANCELADO, FINALIZADO
     }
 
     // Constructor con parámetros

@@ -1,6 +1,10 @@
 package com.anher97.proyectoahsdm2e.controller;
 
+import com.anher97.proyectoahsdm2e.dto.AlquilerListDTO;
+import com.anher97.proyectoahsdm2e.dto.CambioEstadoAlquilerDTO;
 import com.anher97.proyectoahsdm2e.entity.Alquiler;
+import com.anher97.proyectoahsdm2e.entity.Usuario;
+import com.anher97.proyectoahsdm2e.repository.UsuarioRepository;
 import com.anher97.proyectoahsdm2e.service.AlquilerService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -13,6 +17,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Controlador encargado de manejar las peticiones relacionadas con los alquileres.
@@ -27,9 +32,11 @@ import java.util.List;
 public class AlquilerController {
 
     private final AlquilerService alquilerService;
+    private UsuarioRepository usuarioRepository;
 
     @Autowired
-    public AlquilerController(AlquilerService alquilerService) {
+    public AlquilerController(AlquilerService alquilerService, UsuarioRepository usuarioRepository) {
+        this.usuarioRepository = usuarioRepository;
         this.alquilerService = alquilerService;
     }
 
@@ -40,10 +47,10 @@ public class AlquilerController {
      * de inicio y fin. Si los datos son válidos, el alquiler se registra en el sistema.
      * </p>
      *
-     * @param usuarioId   El ID del usuario que realiza el alquiler.
-     * @param camionId    El ID del camión que se alquila.
-     * @param fechaInicio La fecha de inicio del alquiler en formato ISO (yyyy-MM-dd).
-     * @param fechaFin    La fecha de fin del alquiler en formato ISO (yyyy-MM-dd).
+     * @param apodoUsuario El apodo del usuario que realiza el alquiler.
+     * @param camionId     El ID del camión que se alquila.
+     * @param fechaInicio  La fecha de inicio del alquiler en formato ISO (yyyy-MM-dd).
+     * @param fechaFin     La fecha de fin del alquiler en formato ISO (yyyy-MM-dd).
      * @return {@link ResponseEntity} con el alquiler realizado o un código de error si ocurre alguna excepción.
      */
     @PostMapping("/realizar")
@@ -56,7 +63,7 @@ public class AlquilerController {
             }
     )
     public ResponseEntity<Alquiler> realizarAlquiler(
-            @RequestParam @Parameter(description = "ID del usuario que realiza el alquiler") int usuarioId,
+            @RequestParam @Parameter(description = "Apodo del usuario que realiza el alquiler") String apodoUsuario,
             @RequestParam @Parameter(description = "ID del camión a alquilar") int camionId,
             @RequestParam @Parameter(description = "Fecha de inicio del alquiler (yyyy-MM-dd)") String fechaInicio,
             @RequestParam @Parameter(description = "Fecha de fin del alquiler (yyyy-MM-dd)") String fechaFin) {
@@ -65,9 +72,14 @@ public class AlquilerController {
         LocalDate fechaInicioDate = LocalDate.parse(fechaInicio);
         LocalDate fechaFinDate = LocalDate.parse(fechaFin);
 
+        Optional<Usuario> usuarioOpt = usuarioRepository.findByApodo(apodoUsuario);
+        if (usuarioOpt.isEmpty()) {
+            return new ResponseEntity<>(null, HttpStatus.NOT_FOUND);
+        }
+        Usuario usuario = usuarioOpt.get();
         try {
             // Llamar al servicio para realizar el alquiler
-            Alquiler alquiler = alquilerService.realizarAlquiler(usuarioId, camionId, fechaInicioDate, fechaFinDate);
+            Alquiler alquiler = alquilerService.realizarAlquiler(usuario.getIdUsuario(), camionId, fechaInicioDate, fechaFinDate);
             return new ResponseEntity<>(alquiler, HttpStatus.CREATED);
         } catch (IllegalArgumentException | IllegalStateException e) {
             // Manejar excepciones, como usuario o camión no encontrado, o camión no disponible
@@ -169,11 +181,9 @@ public class AlquilerController {
      * Si el estado es inválido o el alquiler no se encuentra, se devuelve un error 400.
      * </p>
      *
-     * @param alquilerId El ID del alquiler cuya estado se desea actualizar.
-     * @param nuevoEstado El nuevo estado que se desea asignar al alquiler.
      * @return {@link ResponseEntity} con el alquiler actualizado o un error si el estado es inválido.
      */
-    @PutMapping("/{alquilerId}/estado")
+    @PutMapping("/{idAlquiler}/estado")
     @Operation(
             summary = "Cambiar estado del alquiler",
             description = "Este método permite cambiar el estado de un alquiler en el sistema.",
@@ -182,18 +192,25 @@ public class AlquilerController {
                     @ApiResponse(responseCode = "400", description = "Estado inválido o alquiler no encontrado")
             }
     )
-    public ResponseEntity<Alquiler> cambiarEstadoAlquiler(
-            @PathVariable @Parameter(description = "ID del alquiler") int alquilerId,
-            @RequestParam @Parameter(description = "Nuevo estado del alquiler (por ejemplo, EN_PROCESO, FINALIZADO)") String nuevoEstado) {
+    public ResponseEntity<String> cambiarEstado(
+            @PathVariable int idAlquiler,
+            @RequestBody CambioEstadoAlquilerDTO cambioEstadoDTO) {
 
-        try {
-            Alquiler.Estado estado = Alquiler.Estado.valueOf(nuevoEstado.toUpperCase());
-            Alquiler alquilerActualizado = alquilerService.cambiarEstado(alquilerId, estado);
-            return new ResponseEntity<>(alquilerActualizado, HttpStatus.OK);
-        } catch (IllegalArgumentException e) {
-            // Si no se encuentra el alquiler o el estado es inválido
-            return new ResponseEntity<>(null, HttpStatus.BAD_REQUEST);
-        }
+        alquilerService.cambiarEstadoAlquiler(idAlquiler, cambioEstadoDTO.getNuevoEstado());
+        return ResponseEntity.ok("Estado del alquiler actualizado correctamente");
+    }
+
+    @GetMapping("/all")
+    @Operation(
+            summary = "Obtener todos los alquileres",
+            description = "Devuelve la lista completa de alquileres realizados.",
+            responses = {
+                    @ApiResponse(responseCode = "200", description = "Lista de alquileres obtenida con éxito")
+            }
+    )
+    public ResponseEntity<List<AlquilerListDTO>> obtenerAlquileres() {
+        List<AlquilerListDTO> lista = alquilerService.listarAlquileres();
+        return ResponseEntity.ok(lista);
     }
 
 }

@@ -1,6 +1,7 @@
 // plugins/vuetify.js
 import { createVuetify } from 'vuetify';
 import { aliases, mdi } from 'vuetify/iconsets/mdi';
+import { es } from 'vuetify/locale';
 import * as components from 'vuetify/components';
 import * as directives from 'vuetify/directives';
 
@@ -35,4 +36,8 @@ export default createVuetify({
         aliases,
         sets: { mdi },
     },
+    locale: {
+        locale: 'es',
+        messages: { es },
+    }
 });

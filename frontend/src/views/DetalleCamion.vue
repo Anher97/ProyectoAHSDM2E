@@ -1,86 +1,94 @@
 <template>
-  <v-container class="py-10">
+  <v-container fluid class="py-10">
     <v-row justify="center">
-      <v-col cols="12" md="8" lg="6">
-        <v-card v-if="camion" class="pa-4" elevation="4">
-          <v-card-title class="text-h5">
-            {{ camion.marca }} {{ camion.modelo }}
-          </v-card-title>
+      <v-col cols="12" md="10" lg="8">
+        <v-sheet v-if="camion" elevation="4" rounded class="pa-6">
+          <v-row>
+            <v-col cols="12" md="6">
+              <h2 class="text-h5 mb-4">{{ camion.marca }} {{ camion.modelo }}</h2>
 
-          <v-card-text>
-            <!-- Imagen del camión ajustada sin recorte y con borde -->
-            <v-img
-                :src="`http://localhost:8080/img/camiones/${camion.imagen}`"
-                alt="Imagen del camión"
-                height="300"
-                class="mb-4 rounded border"
-                contain
-                :style="{ border: '5px solid #bbb', borderRadius: '8px' }"
-            />
+              <v-img
+                  :src="`http://localhost:8080/img/camiones/${camion.imagen}`"
+                  alt="Imagen del camión"
+                  height="350"
+                  class="mb-4 rounded border"
+                  contain
+                  :style="{ border: '5px solid #bbb', borderRadius: '8px' }"
+              />
 
-            <v-list dense>
-              <v-list-item>
-                <v-list-item-title><strong>Año:</strong> {{ camion.anio }}</v-list-item-title>
-              </v-list-item>
-              <v-list-item>
-                <v-list-item-title><strong>Precio por día:</strong> {{ camion.precioPorDia }} €</v-list-item-title>
-              </v-list-item>
-              <v-list-item>
-                <v-list-item-title><strong>Descripción:</strong> {{ camion.descripcion }}</v-list-item-title>
-              </v-list-item>
-              <v-list-item>
-                <v-list-item-title>
-                  <strong>Disponible:</strong>
-                  <v-chip
-                      :color="camion.disponibilidad ? 'green' : 'red'"
-                      text-color="white"
-                      small
-                      class="ml-2"
-                  >
-                    {{ camion.disponibilidad ? 'Sí' : 'No' }}
-                  </v-chip>
-                </v-list-item-title>
-              </v-list-item>
-            </v-list>
-          </v-card-text>
+              <v-list dense>
+                <v-list-item>
+                  <v-list-item-title><strong>Año:</strong> {{ camion.anio }}</v-list-item-title>
+                </v-list-item>
+                <v-list-item>
+                  <v-list-item-title><strong>Precio por día:</strong> {{ camion.precioPorDia }} €</v-list-item-title>
+                </v-list-item>
+                <v-list-item>
+                  <v-list-item-content>
+                    <strong>Descripción:</strong>
+                    <p style="margin: 0;">{{ camion.descripcion }}</p>
+                  </v-list-item-content>
+                </v-list-item>
+                <v-list-item>
+                  <v-list-item-title>
+                    <strong>Disponible:</strong>
+                    <v-chip
+                        :color="camion.disponibilidad ? 'green' : 'red'"
+                        text-color="white"
+                        small
+                        class="ml-2"
+                    >
+                      {{ camion.disponibilidad ? 'Sí' : 'No' }}
+                    </v-chip>
+                  </v-list-item-title>
+                </v-list-item>
+              </v-list>
+            </v-col>
 
-          <v-divider class="my-4"></v-divider>
+            <v-col cols="12" md="6">
+              <h3 class="text-h6 mb-4">Valoraciones</h3>
 
-          <v-card-subtitle class="text-h6 mb-2">Valoraciones</v-card-subtitle>
+              <div v-if="valoraciones.length">
+                <v-card
+                    v-for="(val, index) in valoraciones"
+                    :key="index"
+                    class="mb-3"
+                    outlined
+                >
+                  <v-card-text>
+                    <v-rating
+                        :model-value="val.puntuacion"
+                        color="yellow darken-2"
+                        half-increments
+                        readonly
+                        size="small"
+                        density="compact"
+                    />
+                    <div class="mt-2">
+                      <strong>Comentario:</strong>
+                      <p>{{ val.comentario }}</p>
+                    </div>
+                  </v-card-text>
+                </v-card>
+              </div>
 
-          <v-card-text v-if="valoraciones.length">
-            <v-card
-                v-for="(val, index) in valoraciones"
-                :key="index"
-                class="mb-3"
-                outlined
+              <v-alert v-else type="info" border="start" variant="tonal" color="blue">
+                Este camión aún no tiene valoraciones.
+              </v-alert>
+            </v-col>
+          </v-row>
+
+          <v-row justify="center" class="mt-6">
+            <v-btn
+                color="primary"
+                @click="irACrearAlquiler"
             >
-              <v-card-text>
-                <v-rating
-                    :model-value="val.puntuacion"
-                    color="yellow darken-2"
-                    half-increments
-                    readonly
-                    size="small"
-                    density="compact"
-                />
-                <div class="mt-2">
-                  <strong>Comentario:</strong>
-                  <p>{{ val.comentario }}</p>
-                </div>
-              </v-card-text>
-            </v-card>
-          </v-card-text>
-          <v-card-text v-else>
-            <v-alert type="info" border="start" variant="tonal" color="blue">
-              Este camión aún no tiene valoraciones.
-            </v-alert>
-          </v-card-text>
-        </v-card>
+              Realizar Alquiler
+            </v-btn>
 
-        <v-alert v-else type="error" border="start" variant="tonal" color="red">
-          Camión no encontrado.
-        </v-alert>
+          </v-row>
+
+        </v-sheet>
       </v-col>
     </v-row>
   </v-container>
@@ -88,6 +96,7 @@
 
 <script>
 import api from '../http';
+import camion from "@/views/Camion.vue";
 
 export default {
   data() {
@@ -96,17 +105,28 @@ export default {
       valoraciones: [],
     };
   },
+  methods: {
+    irACrearAlquiler() {
+      this.$router.push({
+        name: 'CrearAlquiler',
+        query: {
+          marca: this.camion.marca,
+          modelo: this.camion.modelo,
+        }
+      });
+    }
+  },
   mounted() {
     const marca = decodeURIComponent(this.$route.params.marca);
     const modelo = decodeURIComponent(this.$route.params.modelo);
 
     api.get(`/api/camiones/marca-modelo`, {
-      params: { marca, modelo }
+      params: {marca, modelo}
     })
         .then(res => {
           this.camion = res.data;
 
-          // Una vez que tenemos el camión, obtenemos las valoraciones asociadas
+          // Cargar valoraciones del camión
           api.get(`/api/valoraciones/camion/${this.camion.idCamion}`)
               .then(res => {
                 this.valoraciones = res.data;
@@ -118,3 +138,4 @@ export default {
   }
 };
 </script>
+

@@ -49,6 +49,17 @@ const routes = [
         name: 'Logout'
     },
     {
+        path: '/alquiler',
+        name: 'CrearAlquiler',
+        component: () => import('@/views/CrearAlquiler.vue')
+    },
+    {
+        path: '/alquileres',
+        name: 'Alquileres',
+        component: () => import('@/views/Alquileres.vue'),
+        meta: { requiresAuth: true, roles: ['ADMINISTRADOR', 'CLIENTE', 'EMPLEADO'] }
+    },
+    {
         path: '/not-authorized',
         component: NotAuthorized,
         name: 'NotAuthorized'

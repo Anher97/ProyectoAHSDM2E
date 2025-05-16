@@ -3,7 +3,6 @@
     <Header/>
 
     <v-main class="main-content">
-
       <router-view/>
     </v-main>
 

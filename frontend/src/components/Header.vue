@@ -42,6 +42,7 @@
     <div v-else class="d-flex align-center">
       <v-btn to="/usuarios" text>Usuarios</v-btn>
       <v-btn to="/camiones" text>Camiones</v-btn>
+      <v-btn to="/alquileres" text>Alquileres</v-btn>
       <v-btn text @click="logout">Cerrar sesión</v-btn>
     </div>
   </v-app-bar>
