@@ -62,6 +62,7 @@
                     half-increments
                     readonly
                     size="small"
+                    density="compact"
                 />
                 <div class="mt-2">
                   <strong>Comentario:</strong>

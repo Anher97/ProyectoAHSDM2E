@@ -1,19 +1,13 @@
 <template>
   <v-app-bar app color="primary" dark>
-    <!-- Contenedor común: Imagen + Texto separados pero alineados -->
     <div class="d-flex align-center ml-4" @click="volverHome">
-      <!-- Imagen en su propio div -->
-      <div class="clickable-user-info">
-        <v-img
-            :src="logo"
-            alt="Logo"
-            height="60"
-            width="60"
-            class="user-logo mr-2"
-        />
-      </div>
-
-      <!-- Texto separado, pero pegado -->
+      <v-img
+          :src="logo"
+          alt="Logo"
+          height="60"
+          width="60"
+          class="user-logo mr-2"
+      />
       <div v-if="isLoggedIn" class="user-text">
         <div><strong>Bienvenido, {{ apodoUsuario }}</strong></div>
         <div><small>Rol: {{ rolUsuario }}</small></div>
@@ -21,6 +15,24 @@
     </div>
 
     <v-spacer></v-spacer>
+
+    <!-- Botón de cambio de tema -->
+    <v-tooltip location="bottom">
+      <template #activator="{ props }">
+        <v-btn
+            v-bind="props"
+            @click="toggleTheme"
+            icon
+            variant="text"
+            class="mr-2"
+            :aria-label="isDark ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro'"
+        >
+          <v-icon>{{ isDark ? 'mdi-weather-sunny' : 'mdi-weather-night' }}</v-icon>
+        </v-btn>
+      </template>
+      <span>{{ isDark ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro' }}</span>
+    </v-tooltip>
+
 
     <div v-if="!isLoggedIn">
       <v-btn to="/login" text>Login</v-btn>
@@ -35,45 +47,35 @@
   </v-app-bar>
 </template>
 
-<script>
-import { mapGetters } from 'vuex';
-import logo from '../assets/logo.png';
+<script setup>
+import {computed} from 'vue'
+import {useTheme} from 'vuetify'
+import {useStore} from 'vuex'
+import {useRouter} from 'vue-router'
+import logo from '../assets/logo.png'
 
-export default {
-  computed: {
-    ...mapGetters(['isLoggedIn', 'apodoUsuario', 'rolUsuario']),
-  },
-  methods: {
-    logout() {
-      this.$store.dispatch('logout');
-      this.$router.push('/logout');
-    },
-    volverHome() {
-      // Usar directamente this.$router.push para navegar a la raíz
-      this.$router.push('/');
-    },
-  },
-  data() {
-    return {
-      logo,
-    };
-  }
-};
+const theme = useTheme()
+const isDark = computed(() => theme.global.name.value === 'dark')
+
+function toggleTheme() {
+  const newTheme = isDark.value ? 'light' : 'dark'
+  theme.global.name.value = newTheme
+  localStorage.setItem('theme', newTheme)
+}
+
+const store = useStore()
+const router = useRouter()
+
+const isLoggedIn = computed(() => store.getters.isLoggedIn)
+const apodoUsuario = computed(() => store.getters.apodoUsuario)
+const rolUsuario = computed(() => store.getters.rolUsuario)
+
+function logout() {
+  store.dispatch('logout')
+  router.push('/logout')
+}
+
+function volverHome() {
+  router.push('/')
+}
 </script>
-
-<style scoped>
-.user-logo {
-  border-radius: 50%;
-  object-fit: cover;
-}
-
-.clickable-user-info {
-  cursor: pointer;
-}
-
-.user-text {
-  white-space: nowrap; /* Evita que el texto se divida en múltiples líneas */
-}
-</style>
-
-

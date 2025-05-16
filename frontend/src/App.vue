@@ -1,29 +1,20 @@
 <template>
   <v-app>
-    <Header />
+    <Header/>
 
     <v-main class="main-content">
-      <!-- Botón para alternar tema -->
-      <div class="d-flex justify-end pa-4">
-        <v-btn @click="toggleTheme" color="primary" variant="outlined">
-          <!-- Usamos los iconos de MDI (sol y luna) según el tema -->
-          <v-icon>{{ isDark ? 'mdi-weather-sunny' : 'mdi-weather-night' }}</v-icon>
-        </v-btn>
-      </div>
 
-      <router-view />
+      <router-view/>
     </v-main>
 
-    <v-footer class="footer" height="auto">
-      <Footer />
-    </v-footer>
+    <Footer/>
   </v-app>
 </template>
 
 <script setup>
-import { onMounted, computed } from 'vue'
-import { useTheme } from 'vuetify'
-import { useStore } from 'vuex'
+import {onMounted, computed} from 'vue'
+import {useTheme} from 'vuetify'
+import {useStore} from 'vuex'
 
 import Header from '@/components/Header.vue'
 import Footer from '@/components/Footer.vue'
@@ -79,4 +70,11 @@ html, body {
 .footer {
   margin-top: auto; /* Esto hace que el footer se quede al final solo si es necesario */
 }
+
+/* Transición global suave para colores */
+body, .v-application, .v-app-bar, .v-main, .v-footer, .v-card, .v-btn, .v-container, .v-img {
+  transition: background-color 0.4s ease, color 0.4s ease, border-color 0.4s ease;
+}
+
+
 </style>

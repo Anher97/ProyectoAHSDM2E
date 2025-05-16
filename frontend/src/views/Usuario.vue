@@ -36,7 +36,7 @@
     <v-data-table
         :items="filteredUsuarios"
         :headers="headers"
-        :items-per-page="5"
+        :items-per-page="10"
         :sort-by.sync="criterioOrden"
         :sort-desc.sync="esDescendente"
         class="elevation-1"
@@ -85,7 +85,7 @@ export default {
         { title: 'Nombre', key: 'nombre', sortable: true },
         { title: 'Apellido', key: 'apellido', sortable: true },
         { title: 'Email', key: 'email', sortable: true },
-        { title: 'Contraseña', key: 'password', sortable: true },
+        // { title: 'Contraseña', key: 'password', sortable: true },
         { title: 'Rol', key: 'rol', sortable: true },
         { title: 'Acciones', key: 'acciones', sortable: false }
       ]

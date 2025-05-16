@@ -1,5 +1,9 @@
 <template>
-  <v-footer>
+  <v-footer
+      color="primary"
+      dark
+      class="footer"
+  >
     <v-col class="text-center">
       <p>&copy; 2025 CamionFlex SL</p>
     </v-col>
@@ -8,17 +12,15 @@
 
 <script>
 export default {
-  name: 'Footer'
+  name: 'Footer',
 }
 </script>
 
 <style scoped>
-footer {
-  background-color: #333;
-  color: white;
-  padding: 10px;
-  width: 100%;
-  position: relative;
-  bottom: 0;
+.footer {
+  height: 60px;
+  padding: 10px 0;
+  box-sizing: border-box;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
 }
 </style>

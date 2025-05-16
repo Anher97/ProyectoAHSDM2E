@@ -72,7 +72,8 @@ public class UsuarioController {
         Usuario newUsuario = usuarioService.saveUsuario(usuario);
 
         System.out.println("Usuario logueado: " + loggedInUser);
-        return new ResponseEntity<>(newUsuario, HttpStatus.CREATED);
+        return ResponseEntity.ok("Usuario creado correctamente");
+
     }
 
 

@@ -89,8 +89,16 @@
                 </v-btn>
               </template>
             </v-text-field>
-
+            <!-- Botón de Submit -->
+            <v-btn
+                type="submit"
+                color="primary"
+                class="mt-4"
+                :disabled="Object.keys(errores).length > 0"
+                block
+            >Registrarse</v-btn>
           </v-form>
+          <p v-if="mensaje" :class="{ 'success-message': mensajeExito, 'error-message': !mensajeExito }">{{ mensaje }}</p>
         </v-card>
       </v-col>
 
@@ -126,7 +134,7 @@
       </v-col>
     </v-row>
 
-    <p v-if="mensaje" :class="{ 'success-message': mensajeExito, 'error-message': !mensajeExito }">{{ mensaje }}</p>
+
   </v-container>
 </template>
 
@@ -215,13 +223,14 @@ const validarCampoVacio = (campo) => {
 const crearUsuario = async () => {
   if (Object.keys(errores.value).length === 0) {
     try {
-      await axios.post('http://localhost:8080/api/usuarios', nuevoUsuario.value, {
+      await axios.post('http://localhost:8080/api/usuarios/crear', nuevoUsuario.value, {
         withCredentials: true
       })
       mensajeExito.value = true
       mensaje.value = 'Usuario creado exitosamente!'
-      router.push({name: 'usuarios'})
+      await router.push('/login')
     } catch (error) {
+      console.error('Error completo:', error)
       mensajeExito.value = false
       mensaje.value = error.response?.data?.message || 'Error al crear el usuario'
     }
