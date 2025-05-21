@@ -13,4 +13,5 @@ public interface CamionRepository extends JpaRepository<Camion, Integer> {
 
     Optional<Camion> findByMarcaAndModelo(String marca, String modelo);
 
+
 }

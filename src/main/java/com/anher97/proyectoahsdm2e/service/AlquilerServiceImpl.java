@@ -26,6 +26,7 @@ public class AlquilerServiceImpl implements AlquilerService {
     private final AlquilerRepository alquilerRepository;
     private final UsuarioRepository usuarioRepository;
     private final CamionRepository camionRepository;
+    private final CamionService camionService;
 
     /**
      * Constructor que inyecta las dependencias necesarias para el servicio de alquiler.
@@ -35,10 +36,11 @@ public class AlquilerServiceImpl implements AlquilerService {
      * @param camionRepository   El repositorio de camiones.
      */
     @Autowired
-    public AlquilerServiceImpl(AlquilerRepository alquilerRepository, UsuarioRepository usuarioRepository, CamionRepository camionRepository) {
+    public AlquilerServiceImpl(AlquilerRepository alquilerRepository, UsuarioRepository usuarioRepository, CamionRepository camionRepository, CamionService camionService) {
         this.alquilerRepository = alquilerRepository;
         this.usuarioRepository = usuarioRepository;
         this.camionRepository = camionRepository;
+        this.camionService = camionService;
     }
 
     /**
@@ -102,19 +104,32 @@ public class AlquilerServiceImpl implements AlquilerService {
         return alquilerRepository.findById(alquilerId).orElseThrow(() -> new IllegalArgumentException("Alquiler no encontrado"));
     }
 
-    /**
-     * Cambia el estado de un alquiler.
-     *
-     * @param alquilerId  El ID del alquiler.
-     * @param nuevoEstado El nuevo estado del alquiler.
-     * @return El alquiler actualizado con el nuevo estado.
-     * @throws IllegalArgumentException Si no se encuentra un alquiler con el ID proporcionado.
-     */
-    public Alquiler cambiarEstado(int alquilerId, Alquiler.Estado nuevoEstado) {
-        Alquiler alquiler = obtenerAlquiler(alquilerId);
-        alquiler.setEstado(nuevoEstado);
-        return alquilerRepository.save(alquiler);
+
+    public void cambiarEstadoAlquiler(int idAlquiler, String nuevoEstadoString) {
+        Alquiler alquiler = alquilerRepository.findById(idAlquiler)
+                .orElseThrow(() -> new RuntimeException("Alquiler no encontrado"));
+
+        // Convertir String a enum Estado
+        Alquiler.Estado nuevoEstadoEnum;
+        try {
+            nuevoEstadoEnum = Alquiler.Estado.valueOf(nuevoEstadoString.toUpperCase());
+        } catch (IllegalArgumentException e) {
+            throw new IllegalArgumentException("Estado inválido: " + nuevoEstadoString);
+        }
+
+        alquiler.setEstado(Alquiler.Estado.valueOf(nuevoEstadoString));
+        alquilerRepository.save(alquiler);
+
+        // Cambiar disponibilidad según el estado:
+        boolean disponible = false;
+
+        if (nuevoEstadoEnum == Alquiler.Estado.FINALIZADO || nuevoEstadoEnum == Alquiler.Estado.CANCELADO) {
+            disponible = true;  // El camión queda disponible
+        }
+
+        camionService.actualizarDisponibilidadCamion(alquiler.getCamion().getIdCamion(), disponible);
     }
+
 
     /**
      * Obtiene todos los alquileres asociados a un camión específico.
@@ -166,12 +181,5 @@ public class AlquilerServiceImpl implements AlquilerService {
     }
 
 
-    public void cambiarEstadoAlquiler(int idAlquiler, Alquiler.Estado nuevoEstado) {
-        Alquiler alquiler = alquilerRepository.findById(idAlquiler)
-                .orElseThrow(() -> new RuntimeException("Alquiler no encontrado"));
-
-        alquiler.setEstado(nuevoEstado);
-        alquilerRepository.save(alquiler);
-    }
 
 }

@@ -102,4 +102,15 @@ public class CamionServiceImpl implements CamionService {
         return camionRepository.findByMarcaAndModelo(marca, modelo).orElse(null);
     }
 
+    @Override
+    public void actualizarDisponibilidadCamion(int idCamion, boolean disponibilidad) {
+        Optional<Camion> camionOpt = camionRepository.findById(idCamion);
+        if (camionOpt.isEmpty()) {
+            throw new IllegalArgumentException("Camión no encontrado.");
+        }
+        Camion camion = camionOpt.get();
+        camion.setDisponibilidad(disponibilidad);
+        camionRepository.save(camion);
+    }
+
 }

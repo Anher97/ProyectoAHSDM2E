@@ -119,7 +119,13 @@ export default {
           .get('/api/alquileres/all')
           .then(response => {
             if (Array.isArray(response.data)) {
-              this.alquileres = response.data;
+              // Procesar alquileres para ajustar disponibilidad del camión según estado
+              this.alquileres = response.data.map(alquiler => {
+                if (alquiler.camion) {
+                  alquiler.camion.disponibilidad = (alquiler.estado === 'CANCELADO' || alquiler.estado === 'FINALIZADO');
+                }
+                return alquiler;
+              });
             } else {
               this.errorMessage = 'Los datos no están en el formato esperado.';
             }
@@ -132,6 +138,7 @@ export default {
             this.isLoading = false;
           });
     },
+
     cambiarEstado(idAlquiler, nuevoEstado) {
       api
           .put(`/api/alquileres/${idAlquiler}/estado`, {nuevoEstado})

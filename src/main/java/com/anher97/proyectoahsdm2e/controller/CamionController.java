@@ -137,4 +137,29 @@ public class CamionController {
         return camion != null ? ResponseEntity.ok(camion) : ResponseEntity.notFound().build();
     }
 
+    @PutMapping("/{id}/disponibilidad")
+    @Operation(
+            summary = "Actualizar disponibilidad del camión",
+            description = "Permite actualizar la disponibilidad de un camión por ID.",
+            responses = {
+                    @ApiResponse(responseCode = "200", description = "Disponibilidad actualizada"),
+                    @ApiResponse(responseCode = "404", description = "Camión no encontrado")
+            }
+    )
+    public ResponseEntity<?> actualizarDisponibilidad(
+            @PathVariable int id,
+            @RequestBody Map<String, Boolean> body) {
+
+        if (!body.containsKey("disponibilidad")) {
+            return ResponseEntity.badRequest().body(Map.of("error", "Falta campo 'disponibilidad'"));
+        }
+
+        try {
+            camionService.actualizarDisponibilidadCamion(id, body.get("disponibilidad"));
+            return ResponseEntity.ok(Map.of("message", "Disponibilidad actualizada"));
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.status(404).body(Map.of("error", e.getMessage()));
+        }
+    }
+
 }

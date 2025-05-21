@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -192,13 +193,17 @@ public class AlquilerController {
                     @ApiResponse(responseCode = "400", description = "Estado inválido o alquiler no encontrado")
             }
     )
-    public ResponseEntity<String> cambiarEstado(
+    public ResponseEntity<?> cambiarEstado(
             @PathVariable int idAlquiler,
             @RequestBody CambioEstadoAlquilerDTO cambioEstadoDTO) {
-
-        alquilerService.cambiarEstadoAlquiler(idAlquiler, cambioEstadoDTO.getNuevoEstado());
-        return ResponseEntity.ok("Estado del alquiler actualizado correctamente");
+        try {
+            alquilerService.cambiarEstadoAlquiler(idAlquiler, cambioEstadoDTO.getNuevoEstado());
+            return ResponseEntity.ok("Estado del alquiler actualizado correctamente");
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of("error", e.getMessage()));
+        }
     }
+
 
     @GetMapping("/all")
     @Operation(

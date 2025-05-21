@@ -40,7 +40,7 @@ public class AuthController {
         Optional<Usuario> usuarioOpt = usuarioService.getUsuarioByApodo(request.getUsername());
 
 
-        if (usuarioOpt.isEmpty()) {
+        if (usuarioOpt.isEmpty() || usuarioOpt.get().isBorrado()) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(new ErrorResponse("Usuario no encontrado o borrado"));
         }
 

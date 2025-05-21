@@ -4,19 +4,13 @@ import com.anher97.proyectoahsdm2e.entity.Alquiler;
 
 public class CambioEstadoAlquilerDTO {
 
-    private Alquiler.Estado nuevoEstado;
+    private String nuevoEstado;
 
-    public CambioEstadoAlquilerDTO() {}
-
-    public CambioEstadoAlquilerDTO(Alquiler.Estado nuevoEstado) {
-        this.nuevoEstado = nuevoEstado;
-    }
-
-    public Alquiler.Estado getNuevoEstado() {
+    public String getNuevoEstado() {
         return nuevoEstado;
     }
 
-    public void setNuevoEstado(Alquiler.Estado nuevoEstado) {
+    public void setNuevoEstado(String nuevoEstado) {
         this.nuevoEstado = nuevoEstado;
     }
 }

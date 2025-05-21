@@ -41,9 +41,10 @@
 
     <div v-else class="d-flex align-center">
       <v-btn to="/usuario" text>Mi Perfil</v-btn>
-      <v-btn to="/usuarios" text>Usuarios</v-btn>
-      <v-btn to="/camiones" text>Camiones</v-btn>
-      <v-btn to="/alquileres" text>Alquileres</v-btn>
+      <!-- Mostrar solo para ADMINISTRADOR y EMPLEADO -->
+      <v-btn v-if="['ADMINISTRADOR', 'EMPLEADO'].includes(rolUsuario)" to="/usuarios" text>Usuarios</v-btn>
+      <v-btn v-if="['ADMINISTRADOR', 'EMPLEADO'].includes(rolUsuario)" to="/camiones" text>Camiones</v-btn>
+      <v-btn v-if="['ADMINISTRADOR', 'EMPLEADO'].includes(rolUsuario)" to="/alquileres" text>Alquileres</v-btn>
       <v-btn text @click="logout">Cerrar sesión</v-btn>
     </div>
   </v-app-bar>

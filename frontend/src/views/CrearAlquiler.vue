@@ -152,7 +152,7 @@ async function crearAlquiler() {
       }
     })
 
-    alert('Alquiler creado con éxito.')
+    alert('Alquiler creado con éxito. Espere a que un empleado se ponga en contacto con usted para confirmar su alquiler')
     router.push('/')
   } catch (error) {
     alert('Error al crear el alquiler: ' + (error.response?.data?.message || error.message))

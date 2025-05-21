@@ -141,8 +141,8 @@ public class UsuarioServiceImpl implements UsuarioService {
      * @return Un objeto {@link Optional} que puede contener el usuario encontrado o estar vacío si no se encuentra.
      */
     public Optional<Usuario> getUsuarioByApodo(String apodo) {
-        return usuarioRepository.findByApodo(apodo)
-                .filter(usuario -> !usuario.isBorrado());
+        return usuarioRepository.findByApodo(apodo);
+//                .filter(usuario -> !usuario.isBorrado());
     }
 
 

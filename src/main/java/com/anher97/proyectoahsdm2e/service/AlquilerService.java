@@ -9,10 +9,10 @@ import java.util.List;
 public interface AlquilerService {
     Alquiler realizarAlquiler(int usuarioId, int camionId, LocalDate fechaInicio, LocalDate fechaFin);
     Alquiler obtenerAlquiler(int alquilerId);
-    Alquiler cambiarEstado(int alquilerId, Alquiler.Estado nuevoEstado);
+    void cambiarEstadoAlquiler(int alquilerId, String nuevoEstado);
     List<Alquiler> obtenerAlquileresPorCamion(int camionId);
     List<Alquiler> obtenerAlquileresPorUsuario(int usuarioId);
     List<AlquilerListDTO> listarAlquileres();
-    void cambiarEstadoAlquiler(int idAlquiler, Alquiler.Estado nuevoEstado);
+
 
 }

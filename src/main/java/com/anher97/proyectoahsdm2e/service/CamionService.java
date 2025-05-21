@@ -8,4 +8,6 @@ public interface CamionService {
     String deleteCamion(int id);
     Iterable<Camion> getAllCamiones();
     Camion getCamionByMarcaYModelo(String marca, String modelo);
+    void actualizarDisponibilidadCamion(int idCamion, boolean disponibilidad);
+
 }

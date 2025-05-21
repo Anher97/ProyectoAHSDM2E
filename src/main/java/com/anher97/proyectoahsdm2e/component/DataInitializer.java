@@ -71,11 +71,11 @@ public class DataInitializer implements CommandLineRunner {
             // Insertar camiones de prueba
             camionRepository.save(new Camion("Mercedes", "Actros", 2020, 120.0, true, "Camión de carga pesada, ideal para transporte largo.", "Mercedes_Actros.jpg"));
             camionRepository.save(new Camion("Volvo", "FH16", 2021, 150.0, true, "Camión con capacidad para 40 toneladas.", "Volvo_FH16.jpg"));
-            camionRepository.save(new Camion("Scania", "R450", 2022, 180.0, false, "Camión con capacidad para 50 toneladas.", "Scania_R450.jpg"));
+            camionRepository.save(new Camion("Scania", "R450", 2022, 180.0, true, "Camión con capacidad para 50 toneladas.", "Scania_R450.jpg"));
             // Nuevos camiones añadidos:
             camionRepository.save(new Camion("Mercedes", "Arocs", 2023, 140.0, true, "Camión diseñado para obras y transporte de materiales pesados.", "Mercedes_Arocs.jpg"));
             camionRepository.save(new Camion("Volvo", "FMX", 2024, 160.0, true, "Camión de construcción con gran capacidad para terrenos difíciles.", "Volvo_FMX.jpg"));
-            camionRepository.save(new Camion("Scania", "S730", 2023, 200.0, false, "Camión premium de alta gama para largas distancias.", "Scania_S730.jpg"));
+            camionRepository.save(new Camion("Scania", "S730", 2023, 200.0, true, "Camión premium de alta gama para largas distancias.", "Scania_S730.jpg"));
         }
 
         // Verificar si ya existen alquileres, para evitar duplicados
@@ -87,7 +87,7 @@ public class DataInitializer implements CommandLineRunner {
                     LocalDate.parse("2025-04-10"),  // Convertir String a LocalDate
                     LocalDate.parse("2025-04-15"),  // Convertir String a LocalDate
                     600.0,
-                    Alquiler.Estado.PENDIENTE  // Usar el enum Estado
+                    Alquiler.Estado.FINALIZADO // Usar el enum Estado
             ));
 
             alquilerRepository.save(new Alquiler(
@@ -96,7 +96,7 @@ public class DataInitializer implements CommandLineRunner {
                     LocalDate.parse("2025-04-12"),  // Convertir String a LocalDate
                     LocalDate.parse("2025-04-18"),  // Convertir String a LocalDate
                     900.0,
-                    Alquiler.Estado.PENDIENTE  // Usar el enum Estado
+                    Alquiler.Estado.FINALIZADO  // Usar el enum Estado
             ));
         }
         if (valoracionRepository.count() == 0) {
