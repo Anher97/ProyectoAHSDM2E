@@ -2,7 +2,7 @@
   <v-container fluid>
     <v-row>
       <v-col
-          v-for="camion in camiones"
+          v-for="camion in camionesDisponibles"
           :key="camion.idCamion"
           cols="12"
           md="4"
@@ -57,6 +57,7 @@ export default {
       imageDimensions: reactive({}),
     };
   },
+
   mounted() {
     api
         .get('/api/camiones')
@@ -66,6 +67,11 @@ export default {
         .catch((error) => {
           console.error('Error fetching camiones:', error);
         });
+  },
+  computed: {
+    camionesDisponibles() {
+      return this.camiones.filter(camion => camion.disponibilidad);
+    }
   },
   methods: {
     onImageLoad(idCamion) {

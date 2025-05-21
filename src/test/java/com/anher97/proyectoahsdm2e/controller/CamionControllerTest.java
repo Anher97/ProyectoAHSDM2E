@@ -34,10 +34,10 @@ public class CamionControllerTest {
     @Test
     void testGetCamionById() throws Exception {
         // Usamos el constructor adecuado para Camion, con los campos correctos
-        Camion camion = new Camion("Marca1", "Modelo1", 2020, 100.0, true, "Descripción del camion", null);
+        Camion camion = new Camion("Marca1", "Modelo1", 2020, 100.0, true, "Descripción del ListaCamiones", null);
         camion.setIdCamion(1); // Asignamos el ID explícitamente
 
-        // Simulamos el servicio para que devuelva el camion con id 1
+        // Simulamos el servicio para que devuelva el ListaCamiones con id 1
         when(camionService.getCamionById(1)).thenReturn(camion);
 
         // Realizamos la petición GET
@@ -50,7 +50,7 @@ public class CamionControllerTest {
                 .andExpect(jsonPath("$.anio").value(2020))
                 .andExpect(jsonPath("$.precioPorDia").value(100.0))
                 .andExpect(jsonPath("$.disponibilidad").value(true))
-                .andExpect(jsonPath("$.descripcion").value("Descripción del camion"));
+                .andExpect(jsonPath("$.descripcion").value("Descripción del ListaCamiones"));
 
         verify(camionService, times(1)).getCamionById(1);
     }

@@ -150,27 +150,27 @@ public class AlquilerController {
      * Obtiene todos los alquileres realizados para un camión.
      * <p>
      * Este método devuelve todos los alquileres hechos para un camión, identificados por su ID.
-     * Si el camion no tiene alquileres o no existe, se devuelve un error 404.
+     * Si el ListaCamiones no tiene alquileres o no existe, se devuelve un error 404.
      * </p>
      *
-     * @param camionId El ID del camion para el que se quieren obtener los alquileres
-     * @return {@link ResponseEntity} con la lista de alquileres del camion o un error si no se encuentran
+     * @param camionId El ID del ListaCamiones para el que se quieren obtener los alquileres
+     * @return {@link ResponseEntity} con la lista de alquileres del ListaCamiones o un error si no se encuentran
      */
     @GetMapping("/camion/{camionId}")
     @Operation(
-            summary = "Obtener alquileres por camion",
-            description = "Este método permite obtener todos los alquileres realizados para un camion.",
+            summary = "Obtener alquileres por ListaCamiones",
+            description = "Este método permite obtener todos los alquileres realizados para un ListaCamiones.",
             responses = {
                     @ApiResponse(responseCode = "200", description = "Alquileres encontrados"),
                     @ApiResponse(responseCode = "404", description = "Camion no encontrado o sin alquileres")
             }
     )
-    public ResponseEntity<List<Alquiler>> obtenerAlquileresPorCamion(@PathVariable @Parameter(description = "ID del camion") int camionId) {
+    public ResponseEntity<List<Alquiler>> obtenerAlquileresPorCamion(@PathVariable @Parameter(description = "ID del ListaCamiones") int camionId) {
         try {
             List<Alquiler> alquileres = alquilerService.obtenerAlquileresPorCamion(camionId);
             return new ResponseEntity<>(alquileres, HttpStatus.OK);
         } catch (IllegalArgumentException e) {
-            // Si no se encuentra el camion
+            // Si no se encuentra el ListaCamiones
             return new ResponseEntity<>(null, HttpStatus.NOT_FOUND);
         }
     }

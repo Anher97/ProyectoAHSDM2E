@@ -41,7 +41,7 @@ public class CamionServiceImpl implements CamionService {
     public Camion getCamionById(int id) {
         Camion camion = camionRepository.findById(id).orElse(null);
         if (camion != null && camion.isBorrado()) {
-            throw new RegistroBorradoException("El camion con ID " + id + " ha sido borrado.");
+            throw new RegistroBorradoException("El ListaCamiones con ID " + id + " ha sido borrado.");
         }
         return camion;
     }

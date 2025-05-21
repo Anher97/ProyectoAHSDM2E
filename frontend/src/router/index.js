@@ -1,7 +1,7 @@
 // src/router/index.js
 import { createRouter, createWebHistory } from 'vue-router';
 import ListaUsuarios from '../views/ListaUsuarios.vue';
-import Camion from '../views/Camion.vue';
+import ListaCamiones from '../views/ListaCamiones.vue';
 import Login from "@/views/Login.vue";
 import crearUsuario from "@/views/CrearUsuario.vue";
 import Home from "@/views/Home.vue";
@@ -23,12 +23,12 @@ const routes = [
     },
     {
         path: '/camiones',
-        component: Camion,
+        component: ListaCamiones,
         name: 'Camiones',
         meta: { requiresAuth: true, roles: ['ADMINISTRADOR', 'CLIENTE', 'EMPLEADO'] }  // Todos los roles pueden acceder
     },
     {
-        path: '/camion/:marca/:modelo',
+        path: '/ListaCamiones/:marca/:modelo',
         name: 'DetalleCamion',
         component: () => import('@/views/DetalleCamion.vue'),
         meta: { requiresAuth: true, roles: ['ADMINISTRADOR', 'CLIENTE', 'EMPLEADO'] }
@@ -56,7 +56,7 @@ const routes = [
     {
         path: '/alquileres',
         name: 'Alquileres',
-        component: () => import('@/views/Alquileres.vue'),
+        component: () => import('@/views/ListaAlquileres.vue'),
         meta: { requiresAuth: true, roles: ['ADMINISTRADOR', 'CLIENTE', 'EMPLEADO'] }
     },
     {

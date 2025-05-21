@@ -96,7 +96,7 @@
 
 <script>
 import api from '../http';
-import camion from "@/views/Camion.vue";
+import ListaCamiones from "@/views/ListaCamiones.vue";
 
 export default {
   data() {
