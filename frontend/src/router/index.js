@@ -1,6 +1,6 @@
 // src/router/index.js
 import { createRouter, createWebHistory } from 'vue-router';
-import Usuario from '../views/Usuario.vue';
+import ListaUsuarios from '../views/ListaUsuarios.vue';
 import Camion from '../views/Camion.vue';
 import Login from "@/views/Login.vue";
 import crearUsuario from "@/views/CrearUsuario.vue";
@@ -17,7 +17,7 @@ const routes = [
     },
     {
         path: '/usuarios',
-        component: Usuario,
+        component: ListaUsuarios,
         name: 'Usuarios',
         meta: { requiresAuth: true, roles: ['ADMINISTRADOR'] }  // Solo ADMIN puede acceder
     },
@@ -64,6 +64,12 @@ const routes = [
         name: 'PerfilActual',
         component: () => import('@/views/PerfilUsuario.vue'),
         meta: { requiresAuth: true },
+    },
+    {
+        path: '/usuarios/:apodo',
+        name: 'PerfilUsuarioAdmin',
+        component: () => import('@/views/PerfilUsuario.vue'),
+        meta: { requiresAuth: true, roles: ['ADMINISTRADOR'] }
     },
 
     {

@@ -44,6 +44,16 @@
         density="comfortable"
     >
       <!-- Slot para las acciones personalizadas -->
+      <template v-slot:item.perfil="{ item }">
+        <v-btn
+            color="info"
+            size="small"
+            @click="$router.push(`/usuarios/${item.apodo}`)"
+        >
+          Ver Perfil
+        </v-btn>
+      </template>
+
       <template v-slot:item.acciones="{ item }">
         <v-btn
             v-if="!item.borrado"
@@ -88,7 +98,8 @@ export default {
         { title: 'Teléfono', key: 'telefono', sortable: true },
         // { title: 'Contraseña', key: 'password', sortable: true },
         { title: 'Rol', key: 'rol', sortable: true },
-        { title: 'Acciones', key: 'acciones', sortable: false }
+        { title: 'Perfil', key: 'perfil', sortable: false },
+        { title: 'Acciones', key: 'acciones', sortable: false },
       ]
     };
   },
