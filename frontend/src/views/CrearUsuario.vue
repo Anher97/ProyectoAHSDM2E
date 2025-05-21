@@ -50,20 +50,6 @@
                 clearable
             />
             <v-text-field
-                label="Correo electrónico"
-                v-model="nuevoUsuario.email"
-                @input="validarCampo('email')"
-                @blur="validarCampoVacio('email')"
-                :class="{
-              'input-error': errores.email,
-              'input-valid': !errores.email && nuevoUsuario.email
-            }"
-                :error-messages="errores.email ? [errores.email] : []"
-                outlined
-                dense
-                clearable
-            />
-            <v-text-field
                 label="Contraseña"
                 v-model="nuevoUsuario.password"
                 :type="mostrarPassword ? 'text' : 'password'"
@@ -89,6 +75,37 @@
                 </v-btn>
               </template>
             </v-text-field>
+            <!-- Correo -->
+            <v-text-field
+                label="Correo electrónico"
+                v-model="nuevoUsuario.email"
+                @input="validarCampo('email')"
+                @blur="validarCampoVacio('email')"
+                :class="{
+              'input-error': errores.email,
+              'input-valid': !errores.email && nuevoUsuario.email
+            }"
+                :error-messages="errores.email ? [errores.email] : []"
+                outlined
+                dense
+                clearable
+            />
+            <!-- Telefono -->
+            <v-text-field
+                label="Teléfono"
+                v-model="nuevoUsuario.telefono"
+                @input="validarCampo('telefono')"
+                @blur="validarCampoVacio('telefono')"
+                :class="{
+      'input-error': errores.telefono,
+      'input-valid': !errores.telefono && nuevoUsuario.telefono
+    }"
+                :error-messages="errores.telefono ? [errores.telefono] : []"
+                outlined
+                dense
+                clearable
+            />
+
             <!-- Botón de Submit -->
             <v-btn
                 type="submit"
@@ -96,9 +113,12 @@
                 class="mt-4"
                 :disabled="Object.keys(errores).length > 0"
                 block
-            >Registrarse</v-btn>
+            >Registrarse
+            </v-btn>
           </v-form>
-          <p v-if="mensaje" :class="{ 'success-message': mensajeExito, 'error-message': !mensajeExito }">{{ mensaje }}</p>
+          <p v-if="mensaje" :class="{ 'success-message': mensajeExito, 'error-message': !mensajeExito }">{{
+              mensaje
+            }}</p>
         </v-card>
       </v-col>
 
@@ -124,6 +144,11 @@
             <v-list-item-content>
               <v-list-item-title class="error-text">• Correo electrónico: {{ errores.email }}</v-list-item-title>
             </v-list-item-content>
+            <v-list-item v-if="errores.telefono">
+              <v-list-item-content>
+                <v-list-item-title class="error-text">• Teléfono: {{ errores.telefono }}</v-list-item-title>
+              </v-list-item-content>
+            </v-list-item>
           </v-list-item>
           <v-list-item v-if="errores.password">
             <v-list-item-content>
@@ -161,6 +186,7 @@ const nuevoUsuario = ref({
   apellido: '',
   email: '',
   password: '',
+  telefono: '',
   rol: 'CLIENTE' // Rol predeterminado a CLIENTE
 })
 
@@ -170,6 +196,7 @@ const errorMensajes = {
   apellido: 'El apellido es obligatorio',
   email: 'El correo electrónico es obligatorio',
   password: 'La contraseña es obligatoria',
+  telefono: 'El teléfono es obligatorio'
 }
 
 const validando = ref({
@@ -177,7 +204,8 @@ const validando = ref({
   nombre: false,
   apellido: false,
   email: false,
-  password: false
+  password: false,
+  telefono: false
 })
 
 const validacionDebounced = debounce(async (campo) => {

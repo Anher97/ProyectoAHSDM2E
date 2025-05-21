@@ -36,7 +36,7 @@ class ValoracionControllerTest {
 
         // Usamos el constructor actualizado de Camion
         camion = new Camion("Marca", "Modelo", 2022, 150.0, true, "Camión de carga pesada", null);
-        usuario = new Usuario("Prueba", "Prueba" ,"Prueba", "juan@email.com", "password", Usuario.Rol.CLIENTE);
+        usuario = new Usuario("Prueba", "Prueba" ,"Prueba", "juan@email.com", "password","654123789",  Usuario.Rol.CLIENTE);
         valoracion = new Valoracion(camion, usuario, "Buen camión", 4);
     }
 

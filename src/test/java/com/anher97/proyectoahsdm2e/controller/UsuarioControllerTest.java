@@ -30,7 +30,7 @@ class UsuarioControllerTest {
     @BeforeEach
     void setUp() {
         MockitoAnnotations.openMocks(this);
-        usuario = new Usuario("Prueba", "Prueba" ,"Prueba", "juan@email.com", "password", Usuario.Rol.CLIENTE);
+        usuario = new Usuario("Prueba", "Prueba" ,"Prueba", "juan@email.com", "password", "654123789",  Usuario.Rol.CLIENTE);
     }
 
     @Test

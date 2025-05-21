@@ -1,6 +1,7 @@
 package com.anher97.proyectoahsdm2e.service;
 
-import com.anher97.proyectoahsdm2e.dto.UsuarioDTO;
+import com.anher97.proyectoahsdm2e.dto.CrearUsuarioDTO;
+import com.anher97.proyectoahsdm2e.dto.UpdateUsuarioDTO;
 import com.anher97.proyectoahsdm2e.entity.Usuario;
 import com.anher97.proyectoahsdm2e.exception.RegistroBorradoException;
 import com.anher97.proyectoahsdm2e.repository.UsuarioRepository;
@@ -59,12 +60,13 @@ public class UsuarioServiceImpl implements UsuarioService {
         this.validator = validator;
     }
 
-    public Usuario fromDTO(UsuarioDTO dto) {
+    public Usuario fromDTO(CrearUsuarioDTO dto) {
         return new Usuario(
                 dto.getApodo(),
                 dto.getNombre(),
                 dto.getApellido(),
                 dto.getEmail(),
+                dto.getTelefono(),
                 dto.getPassword(),
                 dto.getRol()
         );
@@ -135,20 +137,14 @@ public class UsuarioServiceImpl implements UsuarioService {
      * Si el usuario está borrado, se lanza una excepción {@link RegistroBorradoException}.
      * </p>
      *
-     * @param name El apodo del usuario.
+     * @param apodo El apodo del usuario.
      * @return Un objeto {@link Optional} que puede contener el usuario encontrado o estar vacío si no se encuentra.
      */
-    public List<Usuario> getUsuarioByApodo(String name) {
-        List<Usuario> usuarios = usuarioRepository.findAll().stream()
-                .filter(usuario -> usuario.getApodo().equals(name))
-                .toList();
-
-        if (usuarios.isEmpty()) {
-            throw new RegistroBorradoException("El usuario con apodo " + name + " no existe o ha sido borrado.");
-        }
-
-        return usuarios;
+    public Optional<Usuario> getUsuarioByApodo(String apodo) {
+        return usuarioRepository.findByApodo(apodo)
+                .filter(usuario -> !usuario.isBorrado());
     }
+
 
     /**
      * Obtiene un usuario por su dirección de correo electrónico.
@@ -238,7 +234,7 @@ public class UsuarioServiceImpl implements UsuarioService {
      * @param nuevosDatos Los nuevos datos
      * @return
      */
-    public Usuario updateUsuario(int id, @Valid UsuarioDTO nuevosDatos) {
+    public Usuario updateUsuario(int id, @Valid UpdateUsuarioDTO nuevosDatos) {
         Optional<Usuario> usuarioOpt = usuarioRepository.findById(id);
 
         if (usuarioOpt.isPresent()) {
@@ -264,9 +260,12 @@ public class UsuarioServiceImpl implements UsuarioService {
 
             existente.setNombre(nuevosDatos.getNombre());
             existente.setApellido(nuevosDatos.getApellido());
-            existente.setPassword(passwordEncoder.encode(nuevosDatos.getPassword()));
+            if (nuevosDatos.getPassword() != null && !nuevosDatos.getPassword().isEmpty()) {
+                existente.setPassword(passwordEncoder.encode(nuevosDatos.getPassword()));
+            }
             existente.setEmail(nuevosDatos.getEmail());
             existente.setApodo(nuevosDatos.getApodo());
+            existente.setTelefono(nuevosDatos.getTelefono());
             existente.setRol(nuevosDatos.getRol());
 
             return usuarioRepository.save(existente);
@@ -291,49 +290,58 @@ public class UsuarioServiceImpl implements UsuarioService {
     }
 
     // Nuevo método para validar un campo específico
-    public void validarCampo(UsuarioDTO usuarioDTO, String nombreCampo, BindingResult result) {
+    public void validarCampo(CrearUsuarioDTO crearUsuarioDTO, String nombreCampo, BindingResult result) {
         // Validar según el tipo de campo
         switch (nombreCampo) {
             case "apodo" -> {
-                if (usuarioDTO.getApodo() == null || usuarioDTO.getApodo().trim().isEmpty()) {
+                if (crearUsuarioDTO.getApodo() == null || crearUsuarioDTO.getApodo().trim().isEmpty()) {
                     result.addError(new FieldError("usuarioDTO", "apodo",
                             messageSource.getMessage("usuario.apodo.required", null, Locale.getDefault())));
-                } else if (!uniqueApodoValidator.isValid(usuarioDTO.getApodo(), null)) {
+                } else if (!uniqueApodoValidator.isValid(crearUsuarioDTO.getApodo(), null)) {
                     result.addError(new FieldError("usuarioDTO", "apodo",
                             messageSource.getMessage("usuario.apodo.unique", null, Locale.getDefault())));
                 }
             }
             case "nombre" -> {
-                if (usuarioDTO.getNombre() == null || usuarioDTO.getNombre().trim().isEmpty()) {
+                if (crearUsuarioDTO.getNombre() == null || crearUsuarioDTO.getNombre().trim().isEmpty()) {
                     result.addError(new FieldError("usuarioDTO", "nombre",
                             messageSource.getMessage("usuario.nombre.required", null, Locale.getDefault())));
                 }
             }
             case "apellido" -> {
-                if (usuarioDTO.getApellido() == null || usuarioDTO.getApellido().trim().isEmpty()) {
+                if (crearUsuarioDTO.getApellido() == null || crearUsuarioDTO.getApellido().trim().isEmpty()) {
                     result.addError(new FieldError("usuarioDTO", "apellido",
                             messageSource.getMessage("usuario.apellido.required", null, Locale.getDefault())));
                 }
             }
             case "email" -> {
-                if (usuarioDTO.getEmail() == null || usuarioDTO.getEmail().trim().isEmpty()) {
+                if (crearUsuarioDTO.getEmail() == null || crearUsuarioDTO.getEmail().trim().isEmpty()) {
                     result.addError(new FieldError("usuarioDTO", "email",
                             messageSource.getMessage("usuario.email.required", null, Locale.getDefault())));
-                } else if (!usuarioDTO.getEmail().matches("^[\\w-\\.]+@([\\w-]+\\.)+[\\w-]{2,4}$")) {
+                } else if (!crearUsuarioDTO.getEmail().matches("^[\\w-\\.]+@([\\w-]+\\.)+[\\w-]{2,4}$")) {
                     result.addError(new FieldError("usuarioDTO", "email",
                             messageSource.getMessage("usuario.email.invalid", null, Locale.getDefault())));
-                } else if (!uniqueEmailValidator.isValid(usuarioDTO.getEmail(), null)) {
+                } else if (!uniqueEmailValidator.isValid(crearUsuarioDTO.getEmail(), null)) {
                     result.addError(new FieldError("usuarioDTO", "email",
                             messageSource.getMessage("usuario.email.unique", null, Locale.getDefault())));
                 }
             }
             case "password" -> {
-                if (usuarioDTO.getPassword() == null || usuarioDTO.getPassword().trim().isEmpty()) {
+                if (crearUsuarioDTO.getPassword() == null || crearUsuarioDTO.getPassword().trim().isEmpty()) {
                     result.addError(new FieldError("usuarioDTO", "password",
                             messageSource.getMessage("usuario.password.required", null, Locale.getDefault())));
-                } else if (!strongPasswordValidator.isValid(usuarioDTO.getPassword(), null)) {
+                } else if (!strongPasswordValidator.isValid(crearUsuarioDTO.getPassword(), null)) {
                     result.addError(new FieldError("usuarioDTO", "password",
                             messageSource.getMessage("usuario.password.weak", null, Locale.getDefault())));
+                }
+            }
+            case "telefono" -> {
+                if (crearUsuarioDTO.getTelefono() == null || crearUsuarioDTO.getTelefono().trim().isEmpty()) {
+                    result.addError(new FieldError("usuarioDTO", "telefono",
+                            messageSource.getMessage("usuario.telefono.required", null, Locale.getDefault())));
+                } else if (!crearUsuarioDTO.getTelefono().matches("^\\+?[0-9]{7,15}$")) {
+                    result.addError(new FieldError("usuarioDTO", "telefono",
+                            messageSource.getMessage("usuario.telefono.invalid", null, Locale.getDefault())));
                 }
             }
             // Rol no tiene validaciones específicas en tu DTO más allá de no ser nulo

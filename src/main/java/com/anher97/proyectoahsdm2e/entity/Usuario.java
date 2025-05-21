@@ -5,6 +5,7 @@ import com.anher97.proyectoahsdm2e.validator.UniqueEmail;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -35,6 +36,14 @@ public class Usuario {
     @Column(name = "apellido", nullable = false)
     private String apellido;
 
+    @NotBlank
+    @Column(name = "telefono", nullable = false)
+    @Pattern(
+            regexp = "^[0-9]{7,15}$",
+            message = "Formato de teléfono inválido"
+    )
+    private String telefono;
+
     @Email
     @NotBlank
     @Column(name = "email", nullable = false, columnDefinition = "varchar(255) binary") // Para que sea case sensitive
@@ -53,12 +62,13 @@ public class Usuario {
 
 
     // Constructor sin idUsuario
-    public Usuario(String apodo, String nombre, String apellido, String email, String password, Rol rol) {
+    public Usuario(String apodo, String nombre, String apellido, String email, String password, String telefono, Rol rol) {
         this.apodo = apodo;
         this.nombre = nombre;
         this.apellido = apellido;
         this.email = email;
         this.password = password;
+        this.telefono = telefono.replaceAll("\\s+", ""); // Elimina todos los espacios
         this.rol = rol;
     }
 

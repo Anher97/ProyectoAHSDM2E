@@ -4,7 +4,7 @@
     <p>Estás a punto de cerrar sesión, si lo haces, perderás el acceso hasta que te vuelvas a autenticar.</p>
 
     <div class="button-container">
-      <button @click="logout" class="btn-confirm">Sí, desloguearme</button>
+      <button @click="logout" class="btn-confirm">Sí, quiero cerrar sesión</button>
       <button @click="cancel" class="btn-cancel">Cancelar</button>
     </div>
 

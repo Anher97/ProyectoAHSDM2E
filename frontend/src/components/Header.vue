@@ -40,6 +40,7 @@
     </div>
 
     <div v-else class="d-flex align-center">
+      <v-btn to="/usuario" text>Mi Perfil</v-btn>
       <v-btn to="/usuarios" text>Usuarios</v-btn>
       <v-btn to="/camiones" text>Camiones</v-btn>
       <v-btn to="/alquileres" text>Alquileres</v-btn>
@@ -72,7 +73,6 @@ const apodoUsuario = computed(() => store.getters.apodoUsuario)
 const rolUsuario = computed(() => store.getters.rolUsuario)
 
 function logout() {
-  store.dispatch('logout')
   router.push('/logout')
 }
 

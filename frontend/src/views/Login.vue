@@ -74,6 +74,9 @@ export default {
         } else {
           alert('Login failed: Usuario o contraseña incorrectos');
         }
+        if (response.status === 410){
+          alert('Login failed: Usuario o contraseña incorrectos');
+        }
       } catch (error) {
         console.error('Login failed:', error);
         // Aquí capturamos el mensaje de error del backend

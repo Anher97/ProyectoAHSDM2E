@@ -37,9 +37,10 @@ public class AuthController {
 
     @PostMapping("/login")
     public ResponseEntity<?> login(@RequestBody LoginRequest request) {
-        Optional<Usuario> usuarioOpt = usuarioService.getUsuarioByApodo(request.getUsername()).stream().findFirst();
+        Optional<Usuario> usuarioOpt = usuarioService.getUsuarioByApodo(request.getUsername());
 
-        if (usuarioOpt.isEmpty() || usuarioOpt.get().isBorrado()) {
+
+        if (usuarioOpt.isEmpty()) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(new ErrorResponse("Usuario no encontrado o borrado"));
         }
 
@@ -48,6 +49,7 @@ public class AuthController {
         if (!passwordEncoder.matches(request.getPassword(), usuario.getPassword())) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(new ErrorResponse("Credenciales inválidas"));
         }
+
 
         String token = jwtUtil.generateToken(usuario.getApodo(), usuario.getRol().name());
         return ResponseEntity.ok(new JwtResponse(token));

@@ -1,6 +1,7 @@
 package com.anher97.proyectoahsdm2e.controller;
 
-import com.anher97.proyectoahsdm2e.dto.UsuarioDTO;
+import com.anher97.proyectoahsdm2e.dto.CrearUsuarioDTO;
+import com.anher97.proyectoahsdm2e.dto.UpdateUsuarioDTO;
 import com.anher97.proyectoahsdm2e.entity.Usuario;
 import com.anher97.proyectoahsdm2e.service.UsuarioService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -47,7 +48,7 @@ public class UsuarioController {
      * Si la creación es exitosa, se retorna el usuario con un código de estado HTTP 201 (Created).
      * </p>
      *
-     * @param usuarioDTO El objeto {@link Usuario} que se desea crear.
+     * @param crearUsuarioDTO El objeto {@link Usuario} que se desea crear.
      * @return {@link ResponseEntity} con el usuario creado y el código de estado HTTP 201.
      */
     @PostMapping("/crear")
@@ -59,7 +60,7 @@ public class UsuarioController {
                     @ApiResponse(responseCode = "400", description = "Solicitud incorrecta")
             }
     )
-    public ResponseEntity<?> createUsuario(@Valid @RequestBody UsuarioDTO usuarioDTO, BindingResult result) {
+    public ResponseEntity<?> createUsuario(@Valid @RequestBody CrearUsuarioDTO crearUsuarioDTO, BindingResult result) {
         if (result.hasErrors()) {
             Map<String, String> errores = obtenerErrores(result);
             return ResponseEntity.badRequest().body(errores); // ⬅ Devuelve errores de validación
@@ -68,7 +69,7 @@ public class UsuarioController {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         String loggedInUser = authentication.getName();
 
-        Usuario usuario = usuarioService.fromDTO(usuarioDTO);
+        Usuario usuario = usuarioService.fromDTO(crearUsuarioDTO);
         Usuario newUsuario = usuarioService.saveUsuario(usuario);
 
         System.out.println("Usuario logueado: " + loggedInUser);
@@ -166,11 +167,11 @@ public class UsuarioController {
                     @ApiResponse(responseCode = "404", description = "Usuario no encontrado")
             }
     )
-    public ResponseEntity<List<Usuario>> getUsuarioByApodo(@PathVariable("apodo") @Parameter(description = "Apodo del usuario") String apodo) {
+    public ResponseEntity<Optional<Usuario>> getUsuarioByApodo(@PathVariable("apodo") @Parameter(description = "Apodo del usuario") String apodo) {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         String loggedInUser = authentication.getName();
 
-        List<Usuario> usuarios = usuarioService.getUsuarioByApodo(apodo);
+        Optional<Usuario> usuarios = usuarioService.getUsuarioByApodo(apodo);
         if (!usuarios.isEmpty()) {
             System.out.println("Usuario logueado: " + loggedInUser);
             return new ResponseEntity<>(usuarios, HttpStatus.OK);
@@ -244,7 +245,6 @@ public class UsuarioController {
      * Solo un usuario con el rol adecuado (ROLE_ADMINISTRADOR) puede acceder a este método.
      * </p>
      *
-     * @param authentication El objeto de autenticación que contiene la información del usuario logueado.
      * @return {@link ResponseEntity} con el usuario actual o HTTP 404 si el usuario no se encuentra.
      */
     @GetMapping("/actual")
@@ -256,11 +256,17 @@ public class UsuarioController {
                     @ApiResponse(responseCode = "403", description = "Acceso denegado")
             }
     )
-    public ResponseEntity<Map<String, String>> getUsuarioActual(Authentication authentication) {
-        Usuario usuario = usuarioService.getUsuarioActual(authentication.getName());
+    public ResponseEntity<Map<String, String>> getUsuarioActual() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+
+
+        String username = authentication.getName();
+        Usuario usuario = usuarioService.getUsuarioActual(username);
+
         Map<String, String> userDetails = new HashMap<>();
         userDetails.put("apodo", usuario.getApodo());
         userDetails.put("rol", usuario.getRol().toString());
+
         return ResponseEntity.ok(userDetails);
     }
 
@@ -345,7 +351,7 @@ public class UsuarioController {
     )
     public ResponseEntity<?> updateUsuario(
             @PathVariable("id") @Parameter(description = "ID del usuario a actualizar") int id,
-            @Valid @RequestBody @Parameter(description = "Datos actualizados del usuario") UsuarioDTO nuevosDatos) {
+            @Valid @RequestBody @Parameter(description = "Datos actualizados del usuario") UpdateUsuarioDTO nuevosDatos) {
 
         Usuario actualizado = usuarioService.updateUsuario(id, nuevosDatos);
 
@@ -370,19 +376,19 @@ public class UsuarioController {
         Object valorCampo = campo.get(nombreCampo);
 
         // Crear un DTO con solo el campo a validar
-        UsuarioDTO usuarioDTO = new UsuarioDTO();
+        CrearUsuarioDTO crearUsuarioDTO = new CrearUsuarioDTO();
 
         switch (nombreCampo) {
-            case "apodo" -> usuarioDTO.setApodo(valorCampo.toString());
-            case "nombre" -> usuarioDTO.setNombre(valorCampo.toString());
-            case "apellido" -> usuarioDTO.setApellido(valorCampo.toString());
-            case "email" -> usuarioDTO.setEmail(valorCampo.toString());
-            case "password" -> usuarioDTO.setPassword(valorCampo.toString());
-            case "rol" -> usuarioDTO.setRol(Usuario.Rol.valueOf(valorCampo.toString()));
+            case "apodo" -> crearUsuarioDTO.setApodo(valorCampo.toString());
+            case "nombre" -> crearUsuarioDTO.setNombre(valorCampo.toString());
+            case "apellido" -> crearUsuarioDTO.setApellido(valorCampo.toString());
+            case "email" -> crearUsuarioDTO.setEmail(valorCampo.toString());
+            case "password" -> crearUsuarioDTO.setPassword(valorCampo.toString());
+            case "rol" -> crearUsuarioDTO.setRol(Usuario.Rol.valueOf(valorCampo.toString()));
         }
 
         // Validar solo el campo específico
-        usuarioService.validarCampo(usuarioDTO, nombreCampo, result);
+        usuarioService.validarCampo(crearUsuarioDTO, nombreCampo, result);
 
         if (result.hasErrors()) {
             Map<String, String> errores = obtenerErrores(result);
@@ -394,7 +400,7 @@ public class UsuarioController {
 
     // Endpoint para validar todo el formulario sin guardar
     @PostMapping("/validar")
-    public ResponseEntity<?> validarFormulario(@Valid @RequestBody UsuarioDTO usuarioDTO, BindingResult result) {
+    public ResponseEntity<?> validarFormulario(@Valid @RequestBody CrearUsuarioDTO crearUsuarioDTO, BindingResult result) {
         if (result.hasErrors()) {
             Map<String, String> errores = obtenerErrores(result);
             return ResponseEntity.badRequest().body(errores);
