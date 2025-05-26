@@ -66,7 +66,7 @@ const routes = [
         meta: { requiresAuth: true },
     },
     {
-        path: '/usuarios/:apodo',
+        path: '/usuario/:apodo',
         name: 'PerfilUsuarioAdmin',
         component: () => import('@/views/PerfilUsuario.vue'),
         meta: { requiresAuth: true, roles: ['ADMINISTRADOR'] }

@@ -48,7 +48,7 @@
         <v-btn
             color="info"
             size="small"
-            @click="$router.push(`/usuarios/${item.apodo}`)"
+            @click="irPerfil(item.apodo)"
         >
           Ver Perfil
         </v-btn>
@@ -78,6 +78,7 @@
 
 <script>
 import api from '../http';
+import {createRouter as $router} from "vue-router";
 
 export default {
   data() {
@@ -118,6 +119,9 @@ export default {
     }
   },
   methods: {
+    irPerfil(apodo) {
+      this.$router.push(`/usuario/${apodo}`);
+    },
     cargarUsuarios() {
       this.isLoading = true;
       this.errorMessage = '';

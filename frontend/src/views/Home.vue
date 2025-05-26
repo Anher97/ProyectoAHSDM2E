@@ -58,6 +58,7 @@ export default {
   data() {
     return {
       camiones: [],
+      baseUrl: 'http://localhost:8080/img/camiones',
       hover: null,
       imageDimensions: reactive({}),
     };
