@@ -15,6 +15,16 @@
                   contain
                   :style="{ border: '5px solid #bbb', borderRadius: '8px' }"
               />
+              <div class="d-flex align-center mb-4">
+                <v-rating
+                    :model-value="getPromedioValoraciones()"
+                    color="yellow darken-2"
+                    half-increments
+                    readonly
+                    size="small"
+                />
+                <span class="ml-2">({{ valoraciones.length }} valoraciones)</span>
+              </div>
 
               <v-list dense>
                 <v-list-item>
@@ -29,7 +39,7 @@
                     <p style="margin: 0;">{{ camion.descripcion }}</p>
                   </v-list-item-content>
                 </v-list-item>
-                <v-list-item>
+                <v-list-item v-if="['ADMINISTRADOR', 'EMPLEADO'].includes(rolUsuario)">
                   <v-list-item-title>
                     <strong>Disponible:</strong>
                     <v-chip
@@ -94,48 +104,54 @@
   </v-container>
 </template>
 
-<script>
-import api from '../http';
-import ListaCamiones from "@/views/ListaCamiones.vue";
+<script setup>
+import {computed, onMounted, ref} from 'vue'
+import { useStore } from 'vuex'
+import { useRoute, useRouter } from 'vue-router'
+import api from '../http'
 
-export default {
-  data() {
-    return {
-      camion: null,
-      valoraciones: [],
-    };
-  },
-  methods: {
-    irACrearAlquiler() {
-      this.$router.push({
-        name: 'CrearAlquiler',
-        query: {
-          marca: this.camion.marca,
-          modelo: this.camion.modelo,
-        }
-      });
-    }
-  },
-  mounted() {
-    const marca = decodeURIComponent(this.$route.params.marca);
-    const modelo = decodeURIComponent(this.$route.params.modelo);
+const store = useStore()
+const route = useRoute()
+const router = useRouter()
 
-    api.get(`/api/camiones/marca-modelo`, {
-      params: {marca, modelo}
-    })
-        .then(res => {
-          this.camion = res.data;
+const rolUsuario = computed(() => store.getters.rolUsuario)
 
-          // Cargar valoraciones del camión
-          api.get(`/api/valoraciones/camion/${this.camion.idCamion}`)
-              .then(res => {
-                this.valoraciones = res.data;
-              });
-        })
-        .catch(err => {
-          console.error('Error cargando el camión:', err);
-        });
-  }
-};
+const camion = ref(null)
+const valoraciones = ref([])
+
+function irACrearAlquiler() {
+  router.push({
+    name: 'CrearAlquiler',
+    query: {
+      marca: camion.value.marca,
+      modelo: camion.value.modelo,
+    },
+  })
+}
+
+// Obtener promedio de valoraciones
+function getPromedioValoraciones() {
+  if (!valoraciones.value.length) return 0
+  const suma = valoraciones.value.reduce((acc, val) => acc + val.puntuacion, 0)
+  return (suma / valoraciones.value.length).toFixed(1)
+}
+
+// Obtener datos del camión y valoraciones
+onMounted(() => {
+  const marca = decodeURIComponent(route.params.marca)
+  const modelo = decodeURIComponent(route.params.modelo)
+
+  api.get('/api/camiones/marca-modelo', { params: { marca, modelo } })
+      .then(res => {
+        camion.value = res.data
+
+        return api.get(`/api/valoraciones/camion/${camion.value.idCamion}`)
+      })
+      .then(res => {
+        valoraciones.value = res.data
+      })
+      .catch(err => {
+        console.error('Error cargando datos del camión:', err)
+      })
+})
 </script>
-

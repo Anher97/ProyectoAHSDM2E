@@ -16,6 +16,19 @@
 
     <v-spacer></v-spacer>
 
+    <div v-if="!isLoggedIn">
+      <v-btn to="/login" text>Login</v-btn>
+      <v-btn to="/crear-usuario" text>Crear Usuario</v-btn>
+    </div>
+
+    <div v-else class="d-flex align-center">
+      <v-btn to="/usuario" text>Mi Perfil</v-btn>
+      <!-- Mostrar solo para ADMINISTRADOR y EMPLEADO -->
+      <v-btn v-if="['ADMINISTRADOR', 'EMPLEADO'].includes(rolUsuario)" to="/usuarios" text>Usuarios</v-btn>
+      <v-btn v-if="['ADMINISTRADOR', 'EMPLEADO'].includes(rolUsuario)" to="/camiones" text>Camiones</v-btn>
+      <v-btn v-if="['ADMINISTRADOR', 'EMPLEADO'].includes(rolUsuario)" to="/alquileres" text>Alquileres</v-btn>
+      <v-btn text @click="logout">Cerrar sesión</v-btn>
+    </div>
     <!-- Botón de cambio de tema -->
     <v-tooltip location="bottom">
       <template #activator="{ props }">
@@ -32,21 +45,6 @@
       </template>
       <span>{{ isDark ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro' }}</span>
     </v-tooltip>
-
-
-    <div v-if="!isLoggedIn">
-      <v-btn to="/login" text>Login</v-btn>
-      <v-btn to="/crear-usuario" text>Crear Usuario</v-btn>
-    </div>
-
-    <div v-else class="d-flex align-center">
-      <v-btn to="/usuario" text>Mi Perfil</v-btn>
-      <!-- Mostrar solo para ADMINISTRADOR y EMPLEADO -->
-      <v-btn v-if="['ADMINISTRADOR', 'EMPLEADO'].includes(rolUsuario)" to="/usuarios" text>Usuarios</v-btn>
-      <v-btn v-if="['ADMINISTRADOR', 'EMPLEADO'].includes(rolUsuario)" to="/camiones" text>Camiones</v-btn>
-      <v-btn v-if="['ADMINISTRADOR', 'EMPLEADO'].includes(rolUsuario)" to="/alquileres" text>Alquileres</v-btn>
-      <v-btn text @click="logout">Cerrar sesión</v-btn>
-    </div>
   </v-app-bar>
 </template>
 

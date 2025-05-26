@@ -27,16 +27,21 @@
           </v-card-title>
 
           <v-card-subtitle>
-            Año: {{ camion.anio }} <br />
+            Año: {{ camion.anio }} <br/>
             Precio/día: ${{ camion.precioPorDia }}
           </v-card-subtitle>
 
           <v-card-text class="mt-auto">
             {{ camion.descripcion }}
-            <div>
-              Disponibilidad:
-              <v-icon color="green" v-if="camion.disponibilidad">mdi-check</v-icon>
-              <v-icon color="red" v-else>mdi-close</v-icon>
+            <div class="d-flex align-center mt-2">
+              <v-rating
+                  :model-value="getPromedioValoraciones(camion.valoraciones)"
+                  color="yellow darken-2"
+                  half-increments
+                  readonly
+                  size="small"
+              />
+              <span class="ml-2">({{ camion.valoraciones?.length || 0 }} valoraciones)</span>
             </div>
           </v-card-text>
         </v-card>
@@ -46,7 +51,7 @@
 </template>
 
 <script>
-import { reactive } from 'vue';
+import {reactive} from 'vue';
 import api from '../http';
 
 export default {
@@ -63,6 +68,17 @@ export default {
         .get('/api/camiones')
         .then((response) => {
           this.camiones = response.data;
+          // Para cada camión, obtener sus valoraciones
+          this.camiones.forEach(camion => {
+            api.get(`/api/valoraciones/camion/${camion.idCamion}`)
+                .then(res => {
+                  camion.valoraciones = res.data;
+                })
+                .catch(err => {
+                  console.error(`Error al obtener valoraciones del camión ${camion.idCamion}:`, err);
+                  camion.valoraciones = [];
+                });
+          });
         })
         .catch((error) => {
           console.error('Error fetching camiones:', error);
@@ -78,7 +94,7 @@ export default {
       const img = new Image();
       img.src = `http://localhost:8080/img/camiones/${this.camiones.find(c => c.idCamion === idCamion).imagen}`;
       img.onload = () => {
-        this.imageDimensions[idCamion] = { width: img.width, height: img.height };
+        this.imageDimensions[idCamion] = {width: img.width, height: img.height};
       };
     },
 
@@ -90,6 +106,12 @@ export default {
         return `${Math.min(dimension.height, 200)}px`;
       }
       return '200px';
+    },
+
+    getPromedioValoraciones(valoraciones) {
+      if (!valoraciones || valoraciones.length === 0) return 0;
+      const total = valoraciones.reduce((sum, val) => sum + val.puntuacion, 0);
+      return (total / valoraciones.length).toFixed(1);
     },
 
     verDetalle(camion) {
