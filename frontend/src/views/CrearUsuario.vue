@@ -121,9 +121,11 @@
             }}</p>
         </v-card>
       </v-col>
-      Q
+
       <!-- Columna de errores -->
       <v-col cols="12" md="6">
+        <v-card v-if="Object.keys(errores).length > 0" color="red-lighten-5" class="pa-4">
+          <v-card-title  class="text-h6 text-red-darken-2"><v-icon class="me-2">mdi-alert-circle</v-icon> Errores</v-card-title>
         <v-list>
           <v-list-item v-if="errores.apodo">
             <v-list-item-content>
@@ -156,6 +158,7 @@
             </v-list-item-content>
           </v-list-item>
         </v-list>
+          </v-card>
       </v-col>
     </v-row>
 
@@ -311,6 +314,13 @@ onBeforeUnmount(() => {
   border-color: #1976d2;
   background-color: #e3f2fd;
   color: #1976d2;
+}
+
+.error-text {
+  color: red;
+  font-size: 0.875rem;
+  white-space: normal !important;
+  word-break: break-word;
 }
 
 </style>

@@ -168,42 +168,6 @@
                 </v-row>
 
 
-                <!-- Columna de errores en tiempo real -->
-                <v-col cols="12" md="4">
-                  <v-card v-if="Object.keys(errores).length > 0" class="pa-4" color="red-lighten-5">
-                    <v-card-title class="text-h6 text-red-darken-2">
-                      <v-icon class="me-2">mdi-alert-circle</v-icon>
-                      Errores de validación
-                    </v-card-title>
-                    <v-list>
-                      <v-list-item v-if="errores.apodo">
-                        <v-list-item-content>
-                          <v-list-item-title class="error-text">• Apodo: {{ errores.apodo }}</v-list-item-title>
-                        </v-list-item-content>
-                      </v-list-item>
-                      <v-list-item v-if="errores.nombre">
-                        <v-list-item-content>
-                          <v-list-item-title class="error-text">• Nombre: {{ errores.nombre }}</v-list-item-title>
-                        </v-list-item-content>
-                      </v-list-item>
-                      <v-list-item v-if="errores.apellido">
-                        <v-list-item-content>
-                          <v-list-item-title class="error-text">• Apellido: {{ errores.apellido }}</v-list-item-title>
-                        </v-list-item-content>
-                      </v-list-item>
-                      <v-list-item v-if="errores.email">
-                        <v-list-item-content>
-                          <v-list-item-title class="error-text">• Correo electrónico: {{ errores.email }}</v-list-item-title>
-                        </v-list-item-content>
-                      </v-list-item>
-                      <v-list-item v-if="errores.telefono">
-                        <v-list-item-content>
-                          <v-list-item-title class="error-text">• Teléfono: {{ errores.telefono }}</v-list-item-title>
-                        </v-list-item-content>
-                      </v-list-item>
-                    </v-list>
-                  </v-card>
-                </v-col>
                 <v-btn
                     color="primary"
                     class="mt-4 mr-2"
@@ -222,6 +186,7 @@
                 </v-btn>
               </v-form>
             </v-col>
+
 
           </v-row>
 
@@ -342,6 +307,39 @@
             </v-window-item>
           </v-window>
         </v-card>
+        <v-card v-if="Object.keys(errores).length > 0" class="pa-4" color="red-lighten-5">
+          <v-card-title class="text-h6 text-red-darken-2">
+            <v-icon class="me-2">mdi-alert-circle</v-icon>
+            Errores de validación
+          </v-card-title>
+          <v-list>
+            <v-list-item v-if="errores.apodo">
+              <v-list-item-content>
+                <v-list-item-title class="error-text">• Apodo: {{ errores.apodo }}</v-list-item-title>
+              </v-list-item-content>
+            </v-list-item>
+            <v-list-item v-if="errores.nombre">
+              <v-list-item-content>
+                <v-list-item-title class="error-text">• Nombre: {{ errores.nombre }}</v-list-item-title>
+              </v-list-item-content>
+            </v-list-item>
+            <v-list-item v-if="errores.apellido">
+              <v-list-item-content>
+                <v-list-item-title class="error-text">• Apellido: {{ errores.apellido }}</v-list-item-title>
+              </v-list-item-content>
+            </v-list-item>
+            <v-list-item v-if="errores.email">
+              <v-list-item-content>
+                <v-list-item-title class="error-text">• Correo electrónico: {{ errores.email }}</v-list-item-title>
+              </v-list-item-content>
+            </v-list-item>
+            <v-list-item v-if="errores.telefono">
+              <v-list-item-content>
+                <v-list-item-title class="error-text">• Teléfono: {{ errores.telefono }}</v-list-item-title>
+              </v-list-item-content>
+            </v-list-item>
+          </v-list>
+        </v-card>
       </v-col>
     </v-row>
   </v-container>
@@ -442,6 +440,7 @@ export default {
     modoEdicion(nuevo) {
       if (nuevo) {
         // Limpiar errores al entrar en modo edición
+        this.mostrarHistorial = false;
         this.errores = {};
         this.erroresBackend = [];
       }
@@ -491,13 +490,18 @@ export default {
     }, 300),
 
     validarCampo(campo) {
-      console.log('--- DEBUG VALIDACIÓN ---');
-      console.log('Campo:', campo);
-      console.log('Valor enviado:', this.usuario[campo]);
-      console.log('Objeto completo:', JSON.stringify(this.usuario, null, 2));
-      console.log('--------------------------');
+      const valor = this.usuario[campo];
 
-      // Continua con validación debounced (llamada al backend)
+      if (!valor || valor.trim() === '') {
+        this.errores[campo] = errorMensajes[campo];
+        this.errores = { ...this.errores };
+        return; // Evita hacer la validación remota si el campo está vacío
+      } else {
+        delete this.errores[campo];
+        this.errores = { ...this.errores };
+      }
+
+      // Llamada al backend (validación remota)
       this.validacionDebounced(campo);
     },
 
