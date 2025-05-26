@@ -25,13 +25,12 @@ const routes = [
         path: '/camiones',
         component: ListaCamiones,
         name: 'Camiones',
-        meta: { requiresAuth: true, roles: ['ADMINISTRADOR', 'CLIENTE', 'EMPLEADO'] }  // Todos los roles pueden acceder
+        meta: { requiresAuth: true, roles: ['ADMINISTRADOR','EMPLEADO'] }
     },
     {
         path: '/ListaCamiones/:marca/:modelo',
         name: 'DetalleCamion',
         component: () => import('@/views/DetalleCamion.vue'),
-        meta: { requiresAuth: true, roles: ['ADMINISTRADOR', 'CLIENTE', 'EMPLEADO'] }
     },
     {
         path: '/login',
@@ -46,18 +45,20 @@ const routes = [
     {
         path: '/logout',
         component: Logout,
-        name: 'Logout'
+        name: 'Logout',
+        meta: { requiresAuth: true, roles: ['ADMINISTRADOR', 'CLIENTE', 'EMPLEADO'] }
     },
     {
         path: '/alquiler',
         name: 'CrearAlquiler',
-        component: () => import('@/views/CrearAlquiler.vue')
+        component: () => import('@/views/CrearAlquiler.vue'),
+        meta: { requiresAuth: true, roles: ['ADMINISTRADOR', 'CLIENTE', 'EMPLEADO'] }
     },
     {
         path: '/alquileres',
         name: 'Alquileres',
         component: () => import('@/views/ListaAlquileres.vue'),
-        meta: { requiresAuth: true, roles: ['ADMINISTRADOR', 'CLIENTE', 'EMPLEADO'] }
+        meta: { requiresAuth: true, roles: ['ADMINISTRADOR', 'EMPLEADO'] }
     },
     {
         path: '/usuario',
