@@ -4,8 +4,8 @@
       <v-img
           :src="logo"
           alt="Logo"
-          height="60"
-          width="60"
+          height="80"
+          width="80"
           class="user-logo mr-2"
       />
       <div v-if="isLoggedIn" class="user-text">

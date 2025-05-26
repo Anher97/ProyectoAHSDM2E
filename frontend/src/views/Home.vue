@@ -1,16 +1,19 @@
 <template>
-  <v-container fluid>
-    <v-row>
+  <v-container fluid class="py-6 px-4">
+    <v-row dense>
       <v-col
           v-for="camion in camionesDisponibles"
           :key="camion.idCamion"
           cols="12"
+          sm="6"
           md="4"
       >
         <v-card
+            class="transition-card camion-card"
+            elevation="6"
+            rounded="lg"
             @click="verDetalle(camion)"
-            class="hoverable d-flex flex-column"
-            :class="{'hovered': hover === camion.idCamion}"
+            :class="{ 'hovered': hover === camion.idCamion }"
             @mouseover="hover = camion.idCamion"
             @mouseleave="hover = null"
         >
@@ -18,32 +21,36 @@
               :src="`http://localhost:8080/img/camiones/${camion.imagen}`"
               :height="getImageHeight(camion.idCamion)"
               cover
-              class="bordered-img transition-img"
+              class="rounded-t-lg transition-img"
               @load="onImageLoad(camion.idCamion)"
-          ></v-img>
+          />
 
-          <v-card-title class="text-wrap">
-            {{ camion.marca }} - {{ camion.modelo }}
+          <v-card-title class="text-h6 font-weight-bold pt-4 pb-2">
+            {{ camion.marca }} {{ camion.modelo }}
           </v-card-title>
 
-          <v-card-subtitle>
-            Año: {{ camion.anio }} <br/>
-            Precio/día: ${{ camion.precioPorDia }}
+          <v-card-subtitle class="text-subtitle-2 text-grey-darken-1">
+            Año: {{ camion.anio }} &nbsp;•&nbsp; Precio/día: <strong>{{ camion.precioPorDia }} €</strong>
           </v-card-subtitle>
 
-          <v-card-text class="mt-auto">
+          <v-divider class="my-2" />
+
+          <v-card-text class="text-body-2 pb-2">
             {{ camion.descripcion }}
-            <div class="d-flex align-center mt-2">
-              <v-rating
-                  :model-value="getPromedioValoraciones(camion.valoraciones)"
-                  color="yellow darken-2"
-                  half-increments
-                  readonly
-                  size="small"
-              />
-              <span class="ml-2">({{ camion.valoraciones?.length || 0 }} valoraciones)</span>
-            </div>
           </v-card-text>
+
+          <v-card-actions class="justify-start px-4 pb-4">
+            <v-rating
+                :model-value="getPromedioValoraciones(camion.valoraciones)"
+                color="amber"
+                half-increments
+                readonly
+                size="small"
+            />
+            <span class="ml-2 text-caption grey--text">
+              ({{ camion.valoraciones?.length || 0 }} valoraciones)
+            </span>
+          </v-card-actions>
         </v-card>
       </v-col>
     </v-row>
@@ -129,34 +136,34 @@ export default {
 </script>
 
 <style scoped>
-.bordered-img {
-  border: 2px solid #ccc;
-  border-radius: 4px;
+.camion-card {
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  cursor: pointer;
+  background-color: #fff;
 }
 
-/* Agregar transición suave a la altura de la imagen */
+.camion-card.hovered {
+  transform: scale(1.02);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+}
+
 .transition-img {
-  transition: height 1s ease-in-out; /* Duración de 0.5 segundos */
+  transition: height 0.5s ease-in-out;
 }
 
-/* Asegura que las columnas sean de igual altura */
-.v-col {
-  display: flex;
+.v-card-title,
+.v-card-subtitle {
+  padding-left: 16px;
+  padding-right: 16px;
 }
 
-.v-card {
-  flex-grow: 1;
-  transition: all 1s ease-in-out;
+.v-card-text {
+  padding-left: 16px;
+  padding-right: 16px;
 }
 
-.v-card.hovered {
-  transform: scale(1.05);
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
-  z-index: 10;
-  margin-bottom: 20px;
-}
-
-.v-card:not(.hovered) {
-  margin-bottom: 10px;
+.v-card-actions {
+  padding-left: 16px;
+  padding-right: 16px;
 }
 </style>

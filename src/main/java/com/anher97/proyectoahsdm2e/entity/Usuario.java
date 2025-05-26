@@ -1,11 +1,11 @@
 package com.anher97.proyectoahsdm2e.entity;
 
-import com.anher97.proyectoahsdm2e.validator.UniqueApodo;
-import com.anher97.proyectoahsdm2e.validator.UniqueEmail;
+import com.anher97.proyectoahsdm2e.validator.ValidTelefono;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -36,13 +36,9 @@ public class Usuario {
     @Column(name = "apellido", nullable = false)
     private String apellido;
 
-    @NotBlank
-    @Column(name = "telefono", nullable = false)
-    @Pattern(
-            regexp = "^[0-9]{7,15}$",
-            message = "Formato de teléfono inválido"
-    )
+    @ValidTelefono
     private String telefono;
+
 
     @Email
     @NotBlank
@@ -68,7 +64,7 @@ public class Usuario {
         this.apellido = apellido;
         this.email = email;
         this.password = password;
-        this.telefono = telefono.replaceAll("\\s+", ""); // Elimina todos los espacios
+        this.telefono = telefono;
         this.rol = rol;
     }
 
@@ -76,4 +72,7 @@ public class Usuario {
     public enum Rol {
         EMPLEADO, CLIENTE, ADMINISTRADOR
     }
+
+
 }
+

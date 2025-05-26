@@ -97,9 +97,9 @@
                 @input="validarCampo('telefono')"
                 @blur="validarCampoVacio('telefono')"
                 :class="{
-      'input-error': errores.telefono,
-      'input-valid': !errores.telefono && nuevoUsuario.telefono
-    }"
+            'input-error': errores.telefono,
+            'input-valid': !errores.telefono && nuevoUsuario.telefono
+          }"
                 :error-messages="errores.telefono ? [errores.telefono] : []"
                 outlined
                 dense
@@ -121,7 +121,7 @@
             }}</p>
         </v-card>
       </v-col>
-
+      Q
       <!-- Columna de errores -->
       <v-col cols="12" md="6">
         <v-list>
@@ -144,11 +144,11 @@
             <v-list-item-content>
               <v-list-item-title class="error-text">• Correo electrónico: {{ errores.email }}</v-list-item-title>
             </v-list-item-content>
-            <v-list-item v-if="errores.telefono">
-              <v-list-item-content>
-                <v-list-item-title class="error-text">• Teléfono: {{ errores.telefono }}</v-list-item-title>
-              </v-list-item-content>
-            </v-list-item>
+          </v-list-item>
+          <v-list-item v-if="errores.telefono">
+            <v-list-item-content>
+              <v-list-item-title class="error-text">• Teléfono: {{ errores.telefono }}</v-list-item-title>
+            </v-list-item-content>
           </v-list-item>
           <v-list-item v-if="errores.password">
             <v-list-item-content>
@@ -238,8 +238,16 @@ const validacionDebounced = debounce(async (campo) => {
 }, 300)
 
 const validarCampo = (campo) => {
-  validacionDebounced(campo)
+  console.log('--- DEBUG VALIDACIÓN ---')
+  console.log('Campo:', campo)
+  console.log('Valor enviado:', nuevoUsuario.value[campo])
+  console.log('Objeto completo:', JSON.stringify(nuevoUsuario.value, null, 2))
+  console.log('--------------------------')
+
+  // Continua con validación debounced (llamada al backend)
+  validacionDebounced(campo);
 }
+
 
 const validarCampoVacio = (campo) => {
   if (!nuevoUsuario.value[campo] || nuevoUsuario.value[campo].trim() === '') {

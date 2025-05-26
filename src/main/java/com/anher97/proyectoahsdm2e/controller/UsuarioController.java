@@ -3,6 +3,7 @@ package com.anher97.proyectoahsdm2e.controller;
 import com.anher97.proyectoahsdm2e.dto.CrearUsuarioDTO;
 import com.anher97.proyectoahsdm2e.dto.UpdateUsuarioDTO;
 import com.anher97.proyectoahsdm2e.entity.Usuario;
+import com.anher97.proyectoahsdm2e.repository.UsuarioRepository;
 import com.anher97.proyectoahsdm2e.service.UsuarioService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -13,6 +14,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.validation.BeanPropertyBindingResult;
 import org.springframework.validation.BindingResult;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.annotation.*;
@@ -36,9 +38,11 @@ import java.util.Optional;
 public class UsuarioController {
 
     private final UsuarioService usuarioService;
+    private final UsuarioRepository usuarioRepository;
 
-    public UsuarioController(UsuarioService usuarioService) {
+    public UsuarioController(UsuarioService usuarioService, UsuarioRepository usuarioRepository) {
         this.usuarioService = usuarioService;
+        this.usuarioRepository = usuarioRepository;
     }
 
     /**
@@ -63,19 +67,36 @@ public class UsuarioController {
     public ResponseEntity<?> createUsuario(@Valid @RequestBody CrearUsuarioDTO crearUsuarioDTO, BindingResult result) {
         if (result.hasErrors()) {
             Map<String, String> errores = obtenerErrores(result);
-            return ResponseEntity.badRequest().body(errores); // ⬅ Devuelve errores de validación
+            return ResponseEntity.badRequest().body(errores);
         }
 
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        String loggedInUser = authentication.getName();
+        // Validación manual para teléfono:
+        BindingResult telefonoResult = new org.springframework.validation.BeanPropertyBindingResult(crearUsuarioDTO, "crearUsuarioDTO");
+        usuarioService.validarCampo(crearUsuarioDTO, "telefono", telefonoResult);
+        if (telefonoResult.hasErrors()) {
+            Map<String, String> erroresTelefono = obtenerErrores(telefonoResult);
+            return ResponseEntity.badRequest().body(erroresTelefono);
+        }
 
-        Usuario usuario = usuarioService.fromDTO(crearUsuarioDTO);
-        Usuario newUsuario = usuarioService.saveUsuario(usuario);
+        try {
+            Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+            String loggedInUser = authentication.getName();
 
-        System.out.println("Usuario logueado: " + loggedInUser);
-        return ResponseEntity.ok("Usuario creado correctamente");
+            Usuario usuario = usuarioService.fromDTO(crearUsuarioDTO);
+            Usuario newUsuario = usuarioService.saveUsuario(usuario);
 
+            System.out.println("Usuario logueado: " + loggedInUser);
+            System.out.println("Teléfono a validar/persistir: '" + newUsuario.getTelefono() + "'");
+
+            return ResponseEntity.status(HttpStatus.CREATED).body("Usuario creado correctamente");
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(Map.of("error", "Error interno del servidor: " + e.getMessage()));
+        }
     }
+
 
 
     /**
@@ -349,33 +370,49 @@ public class UsuarioController {
                     @ApiResponse(responseCode = "400", description = "El usuario está marcado como borrado")
             }
     )
-    public ResponseEntity<?> updateUsuario(
-            @PathVariable("id") @Parameter(description = "ID del usuario a actualizar") int id,
-            @Valid @RequestBody @Parameter(description = "Datos actualizados del usuario") UpdateUsuarioDTO nuevosDatos) {
+    public ResponseEntity<?> actualizarUsuario(
+            @PathVariable int id,
+            @Valid @RequestBody UpdateUsuarioDTO nuevosDatos,
+            BindingResult result) {
 
-        Usuario actualizado = usuarioService.updateUsuario(id, nuevosDatos);
-
-        if (actualizado == null) {
-            Optional<Usuario> usuarioExistente = usuarioService.getUsuarioById(id);
-            if (usuarioExistente.isEmpty()) {
-                return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                        .body(Map.of("message", "Usuario no encontrado"));
-            } else {
-                return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                        .body(Map.of("message", "El usuario está marcado como borrado y no puede ser actualizado"));
+        // 1. Validaciones anotadas en el DTO (NotBlank, Email, etc.)
+        if (result.hasErrors()) {
+            Map<String, String> errores = new HashMap<>();
+            for (FieldError error : result.getFieldErrors()) {
+                errores.put(error.getField(), error.getDefaultMessage());
             }
+            return ResponseEntity.badRequest().body(errores);
         }
 
+        // 2. Validaciones personalizadas (unicidad, etc.)
+        if (usuarioRepository.findAllByEmailAndBorradoFalse(nuevosDatos.getEmail())
+                .stream().anyMatch(u -> u.getIdUsuario() != id)) {
+            result.rejectValue("email", "error.email", "El email ya está en uso por otro usuario.");
+        }
+
+        if (usuarioRepository.findAllByApodoAndBorradoFalse(nuevosDatos.getApodo())
+                .stream().anyMatch(u -> u.getIdUsuario() != id)) {
+            result.rejectValue("apodo", "error.apodo", "El apodo ya está en uso por otro usuario.");
+        }
+
+        if (result.hasErrors()) {
+            Map<String, String> errores = new HashMap<>();
+            for (FieldError error : result.getFieldErrors()) {
+                errores.put(error.getField(), error.getDefaultMessage());
+            }
+            return ResponseEntity.badRequest().body(errores);
+        }
+
+        Usuario actualizado = usuarioService.updateUsuario(id, nuevosDatos);
         return ResponseEntity.ok(actualizado);
     }
 
-    // Nuevo endpoint para validar un campo individual
+
     @PostMapping("/validar-campo")
-    public ResponseEntity<?> validarCampo(@RequestBody Map<String, Object> campo, BindingResult result) {
+    public ResponseEntity<?> validarCampo(@RequestBody Map<String, Object> campo) {
         String nombreCampo = campo.keySet().iterator().next();
         Object valorCampo = campo.get(nombreCampo);
 
-        // Crear un DTO con solo el campo a validar
         CrearUsuarioDTO crearUsuarioDTO = new CrearUsuarioDTO();
 
         switch (nombreCampo) {
@@ -384,10 +421,13 @@ public class UsuarioController {
             case "apellido" -> crearUsuarioDTO.setApellido(valorCampo.toString());
             case "email" -> crearUsuarioDTO.setEmail(valorCampo.toString());
             case "password" -> crearUsuarioDTO.setPassword(valorCampo.toString());
+            case "telefono" -> crearUsuarioDTO.setTelefono(valorCampo.toString());
             case "rol" -> crearUsuarioDTO.setRol(Usuario.Rol.valueOf(valorCampo.toString()));
         }
 
-        // Validar solo el campo específico
+        // Crear un BindingResult para hacer validaciones manuales
+        BindingResult result = new BeanPropertyBindingResult(crearUsuarioDTO, "usuarioDTO");
+
         usuarioService.validarCampo(crearUsuarioDTO, nombreCampo, result);
 
         if (result.hasErrors()) {
@@ -397,6 +437,7 @@ public class UsuarioController {
 
         return ResponseEntity.ok().build();
     }
+
 
     // Endpoint para validar todo el formulario sin guardar
     @PostMapping("/validar")

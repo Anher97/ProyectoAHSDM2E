@@ -8,6 +8,7 @@ import com.anher97.proyectoahsdm2e.repository.UsuarioRepository;
 import com.anher97.proyectoahsdm2e.validator.StrongPasswordValidator;
 import com.anher97.proyectoahsdm2e.validator.UniqueApodoValidator;
 import com.anher97.proyectoahsdm2e.validator.UniqueEmailValidator;
+import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Valid;
 import jakarta.validation.Validator;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -20,6 +21,7 @@ import org.springframework.validation.FieldError;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
+import java.util.Set;
 
 /**
  * Servicio encargado de gestionar las operaciones relacionadas con los usuarios.
@@ -66,8 +68,8 @@ public class UsuarioServiceImpl implements UsuarioService {
                 dto.getNombre(),
                 dto.getApellido(),
                 dto.getEmail(),
-                dto.getTelefono(),
                 dto.getPassword(),
+                dto.getTelefono(),
                 dto.getRol()
         );
     }
@@ -100,6 +102,7 @@ public class UsuarioServiceImpl implements UsuarioService {
     public Usuario saveUsuario(Usuario usuario) {
         // Verificar si ya existe un usuario activo con el mismo email
         usuario.setPassword(passwordEncoder.encode(usuario.getPassword()));
+        usuario.setTelefono(usuario.getTelefono().trim());
         return usuarioRepository.save(usuario);
     }
 
@@ -234,7 +237,7 @@ public class UsuarioServiceImpl implements UsuarioService {
      * @param nuevosDatos Los nuevos datos
      * @return
      */
-    public Usuario updateUsuario(int id, @Valid UpdateUsuarioDTO nuevosDatos) {
+    public Usuario updateUsuario(int id, UpdateUsuarioDTO nuevosDatos) {
         Optional<Usuario> usuarioOpt = usuarioRepository.findById(id);
 
         if (usuarioOpt.isPresent()) {
@@ -265,7 +268,7 @@ public class UsuarioServiceImpl implements UsuarioService {
             }
             existente.setEmail(nuevosDatos.getEmail());
             existente.setApodo(nuevosDatos.getApodo());
-            existente.setTelefono(nuevosDatos.getTelefono());
+            existente.setTelefono(nuevosDatos.getTelefono().trim());
             existente.setRol(nuevosDatos.getRol());
 
             return usuarioRepository.save(existente);
@@ -291,60 +294,49 @@ public class UsuarioServiceImpl implements UsuarioService {
 
     // Nuevo método para validar un campo específico
     public void validarCampo(CrearUsuarioDTO crearUsuarioDTO, String nombreCampo, BindingResult result) {
-        // Validar según el tipo de campo
+        // Validar según anotaciones (jakarta.validation) del campo específico
+        Set<ConstraintViolation<CrearUsuarioDTO>> violations = validator.validateProperty(crearUsuarioDTO, nombreCampo);
+        for (ConstraintViolation<CrearUsuarioDTO> violation : violations) {
+            result.addError(new FieldError("usuarioDTO", nombreCampo, violation.getMessage()));
+        }
+
+        // Validaciones adicionales específicas según campo
         switch (nombreCampo) {
             case "apodo" -> {
-                if (crearUsuarioDTO.getApodo() == null || crearUsuarioDTO.getApodo().trim().isEmpty()) {
-                    result.addError(new FieldError("usuarioDTO", "apodo",
-                            messageSource.getMessage("usuario.apodo.required", null, Locale.getDefault())));
-                } else if (!uniqueApodoValidator.isValid(crearUsuarioDTO.getApodo(), null)) {
+                // Ya validamos @NotBlank con validator, aquí validamos unicidad
+                if (crearUsuarioDTO.getApodo() != null && !uniqueApodoValidator.isValid(crearUsuarioDTO.getApodo(), null)) {
                     result.addError(new FieldError("usuarioDTO", "apodo",
                             messageSource.getMessage("usuario.apodo.unique", null, Locale.getDefault())));
                 }
             }
             case "nombre" -> {
-                if (crearUsuarioDTO.getNombre() == null || crearUsuarioDTO.getNombre().trim().isEmpty()) {
-                    result.addError(new FieldError("usuarioDTO", "nombre",
-                            messageSource.getMessage("usuario.nombre.required", null, Locale.getDefault())));
-                }
+                // @NotBlank ya validado con validator, no hay validaciones extra
             }
             case "apellido" -> {
-                if (crearUsuarioDTO.getApellido() == null || crearUsuarioDTO.getApellido().trim().isEmpty()) {
-                    result.addError(new FieldError("usuarioDTO", "apellido",
-                            messageSource.getMessage("usuario.apellido.required", null, Locale.getDefault())));
-                }
+                // @NotBlank ya validado con validator, no hay validaciones extra
             }
             case "email" -> {
-                if (crearUsuarioDTO.getEmail() == null || crearUsuarioDTO.getEmail().trim().isEmpty()) {
-                    result.addError(new FieldError("usuarioDTO", "email",
-                            messageSource.getMessage("usuario.email.required", null, Locale.getDefault())));
-                } else if (!crearUsuarioDTO.getEmail().matches("^[\\w-\\.]+@([\\w-]+\\.)+[\\w-]{2,4}$")) {
-                    result.addError(new FieldError("usuarioDTO", "email",
-                            messageSource.getMessage("usuario.email.invalid", null, Locale.getDefault())));
-                } else if (!uniqueEmailValidator.isValid(crearUsuarioDTO.getEmail(), null)) {
+                // @NotBlank y @Email ya validados con validator
+                // Validar unicidad email adicionalmente
+                if (crearUsuarioDTO.getEmail() != null && !uniqueEmailValidator.isValid(crearUsuarioDTO.getEmail(), null)) {
                     result.addError(new FieldError("usuarioDTO", "email",
                             messageSource.getMessage("usuario.email.unique", null, Locale.getDefault())));
                 }
             }
             case "password" -> {
-                if (crearUsuarioDTO.getPassword() == null || crearUsuarioDTO.getPassword().trim().isEmpty()) {
-                    result.addError(new FieldError("usuarioDTO", "password",
-                            messageSource.getMessage("usuario.password.required", null, Locale.getDefault())));
-                } else if (!strongPasswordValidator.isValid(crearUsuarioDTO.getPassword(), null)) {
+                // @NotBlank y @StrongPassword ya validados con validator
+                // Aquí podemos repetir validación fuerte si tuvieras lógica adicional
+                if (crearUsuarioDTO.getPassword() != null && !strongPasswordValidator.isValid(crearUsuarioDTO.getPassword(), null)) {
                     result.addError(new FieldError("usuarioDTO", "password",
                             messageSource.getMessage("usuario.password.weak", null, Locale.getDefault())));
                 }
             }
             case "telefono" -> {
-                if (crearUsuarioDTO.getTelefono() == null || crearUsuarioDTO.getTelefono().trim().isEmpty()) {
-                    result.addError(new FieldError("usuarioDTO", "telefono",
-                            messageSource.getMessage("usuario.telefono.required", null, Locale.getDefault())));
-                } else if (!crearUsuarioDTO.getTelefono().matches("^\\+?[0-9]{7,15}$")) {
-                    result.addError(new FieldError("usuarioDTO", "telefono",
-                            messageSource.getMessage("usuario.telefono.invalid", null, Locale.getDefault())));
-                }
+                // @NotBlank y @ValidTelefono ya validados con validator
+                // Aquí no hay validación extra
             }
-            // Rol no tiene validaciones específicas en tu DTO más allá de no ser nulo
+            // Rol no tiene validaciones específicas, lo dejamos como está
         }
     }
+
 }

@@ -1,6 +1,7 @@
 package com.anher97.proyectoahsdm2e.dto;
 
 import com.anher97.proyectoahsdm2e.entity.Usuario;
+import com.anher97.proyectoahsdm2e.validator.ValidTelefono;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import lombok.Getter;
@@ -26,6 +27,7 @@ public class UpdateUsuarioDTO {
     private String password;
 
     @NotBlank(message = "{usuario.phonenumber.required}")
+    @ValidTelefono
     private String telefono;
 
     private Usuario.Rol rol;

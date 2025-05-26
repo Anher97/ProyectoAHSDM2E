@@ -2,6 +2,7 @@ package com.anher97.proyectoahsdm2e.dto;
 
 import com.anher97.proyectoahsdm2e.entity.Usuario.Rol;
 import com.anher97.proyectoahsdm2e.validator.StrongPassword;
+import com.anher97.proyectoahsdm2e.validator.ValidTelefono;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import lombok.Getter;
@@ -29,6 +30,14 @@ public class CrearUsuarioDTO {
     private String password;
 
     @NotBlank(message = "{usuario.phonenumber.required}")
+    @ValidTelefono
     private String telefono;
+
     private Rol rol;
+
+    public void setTelefono(String telefono) {
+        System.out.println("DTO::Telefono recibido: " + telefono);
+        this.telefono = telefono;
+    }
+
 }
