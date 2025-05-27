@@ -68,8 +68,8 @@
           <!-- Modo edición -->
           <v-row v-else>
             <!-- Columna del formulario -->
-            <v-col cols="12" md="8">
-              <v-form ref="form" v-model="formValido">
+            <v-col cols="12" md="12">
+              <v-form ref="form" v-model="formValido" lazy-validation>
                 <v-row>
                   <v-col cols="12" md="6">
                     <v-text-field
@@ -79,9 +79,9 @@
                         @input="validarCampo('nombre')"
                         @blur="validarCampoVacio('nombre')"
                         :class="{
-                          'input-error': errores.nombre,
-                          'input-valid': !errores.nombre && usuario.nombre
-                        }"
+            'input-error': errores.nombre,
+            'input-valid': !errores.nombre && usuario.nombre
+          }"
                         :error-messages="errores.nombre ? [errores.nombre] : []"
                         outlined
                         dense
@@ -95,9 +95,9 @@
                         @input="validarCampo('apellido')"
                         @blur="validarCampoVacio('apellido')"
                         :class="{
-                          'input-error': errores.apellido,
-                          'input-valid': !errores.apellido && usuario.apellido
-                        }"
+            'input-error': errores.apellido,
+            'input-valid': !errores.apellido && usuario.apellido
+          }"
                         :error-messages="errores.apellido ? [errores.apellido] : []"
                         outlined
                         dense
@@ -110,11 +110,10 @@
                         type="email"
                         required
                         @input="validarCampo('email')"
-                        @blur="validarCampoVacio('email')"
                         :class="{
-                          'input-error': errores.email,
-                          'input-valid': !errores.email && usuario.email
-                        }"
+            'input-error': errores.email,
+            'input-valid': !errores.email && usuario.email
+          }"
                         :error-messages="errores.email ? [errores.email] : []"
                         outlined
                         dense
@@ -128,11 +127,10 @@
                         label="Apodo"
                         required
                         @input="validarCampo('apodo')"
-                        @blur="validarCampoVacio('apodo')"
                         :class="{
-                          'input-error': errores.apodo,
-                          'input-valid': !errores.apodo && usuario.apodo
-                        }"
+            'input-error': errores.apodo,
+            'input-valid': !errores.apodo && usuario.apodo
+          }"
                         :error-messages="errores.apodo ? [errores.apodo] : []"
                         outlined
                         dense
@@ -144,11 +142,10 @@
                         label="Teléfono"
                         required
                         @input="validarCampo('telefono')"
-                        @blur="validarCampoVacio('telefono')"
                         :class="{
-                          'input-error': errores.telefono,
-                          'input-valid': !errores.telefono && usuario.telefono
-                        }"
+            'input-error': errores.telefono,
+            'input-valid': !errores.telefono && usuario.telefono
+          }"
                         :error-messages="errores.telefono ? [errores.telefono] : []"
                         outlined
                         dense
@@ -167,7 +164,6 @@
                   </v-col>
                 </v-row>
 
-
                 <v-btn
                     color="primary"
                     class="mt-4 mr-2"
@@ -185,24 +181,23 @@
                   Cancelar
                 </v-btn>
               </v-form>
+
             </v-col>
 
 
           </v-row>
 
           <v-alert
-              v-if="erroresBackend && erroresBackend.length"
               type="error"
+              v-if="error && Object.keys(errores).length === 0"
+              class="mt-4"
               border="start"
               variant="tonal"
               color="red"
-              class="mt-4"
-              dense
           >
-            <div v-for="(err, idx) in erroresBackend" :key="idx">
-              {{ err }}
-            </div>
+            {{ error }}
           </v-alert>
+
 
           <v-alert
               type="success"
@@ -374,7 +369,6 @@ export default {
       tabActivo: 'valoraciones',
       cargandoUsuario: true,
       errores: {}, // Para errores de validación en tiempo real
-      erroresBackend: [], // Para errores del backend al guardar
       validando: {
         apodo: false,
         nombre: false,
@@ -442,7 +436,6 @@ export default {
         // Limpiar errores al entrar en modo edición
         this.mostrarHistorial = false;
         this.errores = {};
-        this.erroresBackend = [];
       }
     }
   },
@@ -496,9 +489,6 @@ export default {
         this.errores[campo] = errorMensajes[campo];
         this.errores = { ...this.errores };
         return; // Evita hacer la validación remota si el campo está vacío
-      } else {
-        delete this.errores[campo];
-        this.errores = { ...this.errores };
       }
 
       // Llamada al backend (validación remota)
@@ -522,9 +512,9 @@ export default {
 
       this.mensaje = '';
       this.error = '';
-      this.erroresBackend = [];
+      this.errores = {};
 
-      const usuarioParaActualizar = {...this.usuario};
+      const usuarioParaActualizar = { ...this.usuario };
       delete usuarioParaActualizar.password;
 
       const token = localStorage.getItem('token');
@@ -537,46 +527,42 @@ export default {
           .then(() => {
             this.mensaje = 'Usuario actualizado correctamente.';
             this.error = '';
-            this.erroresBackend = [];
             this.errores = {}; // Limpiar errores de validación
-            this.usuarioOriginal = {...this.usuario};
+            this.usuarioOriginal = { ...this.usuario };
             this.modoEdicion = false;
           })
           .catch((err) => {
-            console.log("Respuesta completa del backend:", err.response?.data);
+            const data = err.response?.data;
+
             this.mensaje = '';
             this.error = '';
-
-            const data = err.response?.data;
 
             if (!data) {
               this.error = 'Error al actualizar el usuario.';
               return;
             }
 
-            console.log('Errores del backend:', data);
-
             if (typeof data === 'object' && !Array.isArray(data)) {
-              const errores = [];
+              // Vaciar errores anteriores
+              this.errores = {};
 
+              // Asignar errores de backend a errores para inputs
               for (const [campo, mensaje] of Object.entries(data)) {
                 if (campo !== 'message') {
-                  errores.push(`${campo}: ${mensaje}`);
+                  this.$set(this.errores, campo, mensaje);
                 }
               }
 
-              if (data.message) {
-                errores.push(data.message);
+              // Mensaje general (solo si no hay errores por campo)
+              if (data.message && Object.keys(this.errores).length === 0) {
+                this.error = data.message;
               }
-
-              if (errores.length > 0) {
-                this.erroresBackend = errores;
-              } else {
-                this.error = 'Error al actualizar el usuario.';
-              }
+            } else {
+              this.error = 'Error al actualizar el usuario.';
             }
           });
     },
+
 
     cancelarEdicion() {
       this.usuario = {...this.usuarioOriginal};
@@ -584,7 +570,6 @@ export default {
       this.mensaje = '';
       this.error = '';
       this.errores = {}; // Limpiar errores de validación
-      this.erroresBackend = [];
     },
 
     async cargarValoraciones() {
