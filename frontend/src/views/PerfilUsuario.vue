@@ -289,10 +289,43 @@
                       <div class="mt-2">
                         <p><strong>Fecha inicio:</strong> {{ alquiler.fechaInicio }}</p>
                         <p><strong>Fecha fin:</strong> {{ alquiler.fechaFin }}</p>
-                        <p><strong>Estado:</strong> {{ alquiler.estado }}</p>
+                        <p>
+                          <strong>Estado:</strong>
+                          <span
+                              :style="{
+                            backgroundColor: estadoColor(alquiler.estado),
+                            color: 'white',
+                            padding: '4px 8px',
+                            borderRadius: '4px'
+                          }"
+                          >
+                          {{ alquiler.estado }}
+                        </span>
+                        </p>
+
                         <p><strong>Total pagado:</strong> {{ alquiler.total }} €</p>
                         <p><strong>Descripción:</strong> {{ alquiler.camion.descripcion }}</p>
                       </div>
+                      <v-row v-if="alquiler.estado === 'CONFIRMADO'" class="mt-2" dense>
+                        <v-col cols="6">
+                          <v-btn
+                              color="red"
+                              block
+                              @click="cambiarEstado(alquiler.idAlquiler, 'CANCELADO', alquiler)"
+                          >
+                            Cancelar alquiler
+                          </v-btn>
+                        </v-col>
+                        <v-col cols="6">
+                          <v-btn
+                              color="blue"
+                              block
+                              @click="cambiarEstado(alquiler.idAlquiler, 'FINALIZADO', alquiler)"
+                          >
+                            Finalizar alquiler
+                          </v-btn>
+                        </v-col>
+                      </v-row>
                     </v-list-item-content>
                   </div>
                 </v-list-item>
@@ -338,11 +371,14 @@
       </v-col>
     </v-row>
   </v-container>
+  <v-snackbar v-model="snackbarValoracion" :timeout="4000" color="blue" top>
+    {{ snackbarMensajeValoracion }}
+  </v-snackbar>
 </template>
 
 <script>
 import api from '../http';
-import { debounce } from 'lodash';
+import {debounce} from 'lodash';
 
 const errorMensajes = {
   apodo: 'El apodo es obligatorio',
@@ -375,7 +411,9 @@ export default {
         apellido: false,
         email: false,
         telefono: false
-      }
+      },
+      snackbarValoracion: false,
+      snackbarMensajeValoracion: '',
     };
   },
 
@@ -487,7 +525,7 @@ export default {
 
       if (!valor || valor.trim() === '') {
         this.errores[campo] = errorMensajes[campo];
-        this.errores = { ...this.errores };
+        this.errores = {...this.errores};
         return; // Evita hacer la validación remota si el campo está vacío
       }
 
@@ -514,7 +552,7 @@ export default {
       this.error = '';
       this.errores = {};
 
-      const usuarioParaActualizar = { ...this.usuario };
+      const usuarioParaActualizar = {...this.usuario};
       delete usuarioParaActualizar.password;
 
       const token = localStorage.getItem('token');
@@ -528,7 +566,7 @@ export default {
             this.mensaje = 'Usuario actualizado correctamente.';
             this.error = '';
             this.errores = {}; // Limpiar errores de validación
-            this.usuarioOriginal = { ...this.usuario };
+            this.usuarioOriginal = {...this.usuario};
             this.modoEdicion = false;
           })
           .catch((err) => {
@@ -562,7 +600,55 @@ export default {
             }
           });
     },
+    cambiarEstado(idAlquiler, nuevoEstado, alquiler) {
+      api
+          .put(`/api/alquileres/${idAlquiler}/estado`, { nuevoEstado })
+          .then(() => {
+            alquiler.estado = nuevoEstado;
 
+            this.$nextTick(() => {
+              if (
+                  window.confirm(
+                      '¿Quieres realizar una valoración para este camión ahora?'
+                  )
+              ) {
+                this.$router.push({
+                  name: 'crearValoracion',
+                  query: {
+                    marca: alquiler.camion.marca,
+                    modelo: alquiler.camion.modelo,
+                    apodo: this.usuario.apodo
+                  }
+                });
+              } else {
+                // Mostrar mensaje si dice que no
+                this.snackbarMensajeValoracion = '¡Gracias de todos modos! Tu opinión sigue siendo valiosa.';
+                this.snackbarValoracion = true;
+              }
+            });
+          })
+          .catch((error) => {
+            console.error('Error al cambiar estado:', error);
+            this.$emit('showError', 'No se pudo cambiar el estado.');
+          });
+    },
+
+
+
+    estadoColor(estado) {
+      switch (estado) {
+        case 'PENDIENTE':
+          return '#FFA500'; // naranja
+        case 'CONFIRMADO':
+          return '#4CAF50'; // verde
+        case 'CANCELADO':
+          return '#F44336'; // rojo
+        case 'FINALIZADO':
+          return '#2196F3'; // azul
+        default:
+          return '#9E9E9E'; // gris
+      }
+    },
 
     cancelarEdicion() {
       this.usuario = {...this.usuarioOriginal};

@@ -125,4 +125,28 @@ public class ValoracionController {
         }
         return new ResponseEntity<>(valoraciones, HttpStatus.OK);
     }
+
+    @PostMapping("/por-nombre")
+    @Operation(
+            summary = "Crear una valoración usando marca, modelo y apodo",
+            description = "Permite a un usuario crear una valoración identificando el camión por marca y modelo, y al usuario por su apodo.",
+            responses = {
+                    @ApiResponse(responseCode = "201", description = "Valoración creada exitosamente"),
+                    @ApiResponse(responseCode = "400", description = "Datos inválidos o entidad no encontrada")
+            }
+    )
+    public ResponseEntity<Valoracion> crearValoracionPorNombre(
+            @RequestParam String marca,
+            @RequestParam String modelo,
+            @RequestParam String apodo,
+            @RequestParam String comentario,
+            @RequestParam int puntuacion) {
+        try {
+            Valoracion nuevaValoracion = valoracionService.crearValoracionPorNombre(marca, modelo, apodo, comentario, puntuacion);
+            return new ResponseEntity<>(nuevaValoracion, HttpStatus.CREATED);
+        } catch (IllegalArgumentException e) {
+            return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
+        }
+    }
+
 }

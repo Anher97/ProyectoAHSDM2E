@@ -72,6 +72,11 @@ const routes = [
         component: () => import('@/views/PerfilUsuario.vue'),
         meta: { requiresAuth: true, roles: ['ADMINISTRADOR'] }
     },
+    {
+        path: '/valoracion',
+        name: 'crearValoracion',
+        component: () => import('@/views/crearValoracion.vue')
+    },
 
     {
         path: '/not-authorized',

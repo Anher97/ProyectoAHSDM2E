@@ -101,4 +101,26 @@ public class ValoracionServiceImpl implements ValoracionService {
         // Buscar todas las valoraciones realizadas por el usuario
         return valoracionRepository.findByUsuario_IdUsuario(usuarioId);
     }
+
+    public Valoracion crearValoracionPorNombre(String marca, String modelo, String apodo, String comentario, int puntuacion) {
+        if (puntuacion < 1 || puntuacion > 5) {
+            throw new IllegalArgumentException("La puntuación debe ser entre 1 y 5.");
+        }
+
+        Optional<Camion> camionOpt = camionRepository.findByMarcaAndModelo(marca, modelo);
+        Optional<Usuario> usuarioOpt = usuarioRepository.findByApodo(apodo);
+
+        if (camionOpt.isEmpty() || usuarioOpt.isEmpty()) {
+            throw new IllegalArgumentException("Camión o Usuario no encontrados.");
+        }
+
+        Valoracion valoracion = new Valoracion();
+        valoracion.setCamion(camionOpt.get());
+        valoracion.setUsuario(usuarioOpt.get());
+        valoracion.setComentario(comentario);
+        valoracion.setPuntuacion(puntuacion);
+
+        return valoracionRepository.save(valoracion);
+    }
+
 }
