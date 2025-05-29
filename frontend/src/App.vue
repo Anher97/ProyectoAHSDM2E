@@ -15,8 +15,8 @@ import {onMounted, computed} from 'vue'
 import {useTheme} from 'vuetify'
 import {useStore} from 'vuex'
 
-import Header from '@/components/Header.vue'
-import Footer from '@/components/Footer.vue'
+import Header from '@/components/general/Header.vue'
+import Footer from '@/components/general/Footer.vue'
 
 const store = useStore()
 onMounted(() => {

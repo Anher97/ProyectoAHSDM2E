@@ -53,7 +53,7 @@ import {computed} from 'vue'
 import {useTheme} from 'vuetify'
 import {useStore} from 'vuex'
 import {useRouter} from 'vue-router'
-import logo from '../assets/logo.png'
+import logo from '../../assets/logo.png'
 
 const theme = useTheme()
 const isDark = computed(() => theme.global.name.value === 'dark')

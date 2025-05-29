@@ -75,7 +75,7 @@
 </template>
 
 <script>
-import api from '../http';
+import api from '../../http.js';
 
 export default {
   data() {

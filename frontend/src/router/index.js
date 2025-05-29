@@ -1,12 +1,12 @@
 // src/router/index.js
 import { createRouter, createWebHistory } from 'vue-router';
-import ListaUsuarios from '../views/ListaUsuarios.vue';
-import ListaCamiones from '../views/ListaCamiones.vue';
-import Login from "@/views/Login.vue";
-import crearUsuario from "@/views/CrearUsuario.vue";
+import ListaUsuarios from '../views/Usuarios/ListaUsuarios.vue';
+import ListaCamiones from '../views/Camiones/ListaCamiones.vue';
+import Login from "@/views/Auth/Login.vue";
+import crearUsuario from "@/views/Usuarios/CrearUsuario.vue";
 import Home from "@/views/Home.vue";
-import Logout from "@/views/Logout.vue";
-import NotAuthorized from "@/views/NotAuthorized.vue";
+import Logout from "@/views/Auth/Logout.vue";
+import NotAuthorized from "@/views/Auth/NotAuthorized.vue";
 import store from "@/store/index.js";
 
 const routes = [
@@ -30,7 +30,7 @@ const routes = [
     {
         path: '/ListaCamiones/:marca/:modelo',
         name: 'DetalleCamion',
-        component: () => import('@/views/DetalleCamion.vue'),
+        component: () => import('@/views/Camiones/DetalleCamion.vue'),
     },
     {
         path: '/login',
@@ -51,31 +51,31 @@ const routes = [
     {
         path: '/alquiler',
         name: 'CrearAlquiler',
-        component: () => import('@/views/CrearAlquiler.vue'),
+        component: () => import('@/views/Alquileres/CrearAlquiler.vue'),
         meta: { requiresAuth: true, roles: ['ADMINISTRADOR', 'CLIENTE', 'EMPLEADO'] }
     },
     {
         path: '/alquileres',
         name: 'Alquileres',
-        component: () => import('@/views/ListaAlquileres.vue'),
+        component: () => import('@/views/Alquileres/ListaAlquileres.vue'),
         meta: { requiresAuth: true, roles: ['ADMINISTRADOR', 'EMPLEADO'] }
     },
     {
         path: '/usuario',
         name: 'PerfilActual',
-        component: () => import('@/views/PerfilUsuario.vue'),
+        component: () => import('@/views/Usuarios/PerfilUsuario.vue'),
         meta: { requiresAuth: true },
     },
     {
         path: '/usuario/:apodo',
         name: 'PerfilUsuarioAdmin',
-        component: () => import('@/views/PerfilUsuario.vue'),
+        component: () => import('@/views/Usuarios/PerfilUsuario.vue'),
         meta: { requiresAuth: true, roles: ['ADMINISTRADOR'] }
     },
     {
         path: '/valoracion',
         name: 'crearValoracion',
-        component: () => import('@/views/crearValoracion.vue')
+        component: () => import('@/views/Valoraciones/CrearValoracion.vue')
     },
 
     {

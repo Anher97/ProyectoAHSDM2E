@@ -77,7 +77,7 @@
 </template>
 
 <script>
-import api from '../http';
+import api from '../../http.js';
 import {createRouter as $router} from "vue-router";
 
 export default {

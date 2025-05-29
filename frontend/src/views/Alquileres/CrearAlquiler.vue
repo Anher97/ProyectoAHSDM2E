@@ -57,7 +57,7 @@
 import { ref, computed, onMounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useStore } from 'vuex'
-import api from '../http'
+import api from '../../http.js'
 
 const route = useRoute()
 const router = useRouter()

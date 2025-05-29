@@ -132,7 +132,7 @@
 import {computed, onMounted, ref} from 'vue'
 import {useStore} from 'vuex'
 import {useRoute, useRouter} from 'vue-router'
-import api from '../http'
+import api from '../../http.js'
 
 const store = useStore()
 const route = useRoute()

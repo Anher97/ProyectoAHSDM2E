@@ -65,11 +65,11 @@
 </template>
 
 <script>
-import api from '../http';
+import api from '../../http.js';
 import {debounce} from 'lodash';
-import DatosUsuario from "@/components/DatosUsuario.vue";
-import HistorialUsuario from '@/components/HistorialUsuario.vue';
-import ErroresValidacion from '@/components/ErroresValidacion.vue';
+import DatosUsuario from "@/components/PerfilUsuario/DatosUsuario.vue";
+import HistorialUsuario from '@/components/PerfilUsuario/HistorialUsuario.vue';
+import ErroresValidacion from '@/components/PerfilUsuario/ErroresValidacion.vue';
 
 const errorMensajes = {
   apodo: 'El apodo es obligatorio',
