@@ -10,6 +10,7 @@
       >
         <v-card
             class="transition-card camion-card"
+            color="surface"
             elevation="6"
             rounded="lg"
             @click="verDetalle(camion)"
@@ -166,4 +167,33 @@ export default {
   padding-left: 16px;
   padding-right: 16px;
 }
+.camion-card {
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  cursor: pointer;
+  /* ⚠️ Eliminado: background-color: #fff; */
+}
+
+.camion-card.hovered {
+  transform: scale(1.02);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+}
+
+.transition-img {
+  transition: height 0.5s ease-in-out;
+}
+
+/* Mejor contraste automático para texto y paddings consistentes */
+.v-card-title,
+.v-card-subtitle,
+.v-card-text,
+.v-card-actions {
+  padding-left: 16px;
+  padding-right: 16px;
+}
+
+/* Si quieres mejorar contraste en dark, puedes usar: */
+.v-theme--dark .camion-card.hovered {
+  box-shadow: 0 6px 20px rgba(255, 255, 255, 0.05);
+}
+
 </style>

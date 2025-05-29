@@ -2,7 +2,7 @@
   <v-container fluid class="py-10 px-4">
     <v-row justify="center">
       <v-col cols="12" md="10" lg="8">
-        <v-sheet v-if="camion" elevation="3" rounded="lg" class="pa-6 bg-white">
+        <v-sheet v-if="camion" elevation="3" rounded="lg" class="pa-6 bg-surface">
           <v-row>
             <!-- Columna izquierda -->
             <v-col cols="12" md="6">
@@ -192,4 +192,6 @@ onMounted(() => {
   display: block !important;
   max-height: none !important;
 }
+
+
 </style>
