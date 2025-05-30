@@ -174,10 +174,20 @@ public class SecurityConfig {
         return source;
     }
 
+    /**
+     * Crea una configuración de CORS que define qué orígenes, métodos y encabezados están permitidos para las solicitudes
+     * al backend. Esta configuración se aplica a las rutas registradas por {@link #corsConfigurationSource()}.
+     * <p>
+     * Se incluyen orígenes locales utilizados para desarrollo y pruebas, permitiendo el uso de credenciales y headers personalizados.
+     * </p>
+     *
+     * @return Un objeto {@link CorsConfiguration} con los parámetros de CORS establecidos.
+     */
     private static CorsConfiguration getCorsConfiguration() {
         CorsConfiguration corsConfig = new CorsConfiguration();
         corsConfig.addAllowedOrigin("http://localhost:5173"); // Origen de tu frontend
         corsConfig.addAllowedOrigin("http://localhost:8080"); // Origen de Swagger UI (ajusta esto según tu configuración)
+        corsConfig.addAllowedOrigin("http://172.22.112.1:5173"); // <--- tu IP local
         corsConfig.addAllowedMethod("*"); // Permite todos los métodos (GET, POST, etc.)
         corsConfig.addAllowedHeader("*"); // Permite todos los encabezados
         corsConfig.setAllowCredentials(true); // Permite el uso de cookies y credenciales

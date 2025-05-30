@@ -180,4 +180,5 @@ export default {
   text-align: center;
   border: 1px solid black;
 }
+
 </style>

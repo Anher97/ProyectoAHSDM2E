@@ -8,6 +8,8 @@ import com.anher97.proyectoahsdm2e.repository.AlquilerRepository;
 import com.anher97.proyectoahsdm2e.repository.CamionRepository;
 import com.anher97.proyectoahsdm2e.repository.UsuarioRepository;
 import com.anher97.proyectoahsdm2e.repository.ValoracionRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -20,9 +22,15 @@ import java.time.LocalDate;
  * Implementa la interfaz {@link CommandLineRunner} para ejecutar código de inicialización
  * cuando la aplicación arranca. Este componente crea usuarios, camiones, alquileres y valoraciones
  * en la base de datos si no existen previamente.
+ * <p>
+ * El uso de logs permite registrar eventos importantes durante la inicialización,
+ * facilitando el seguimiento y diagnóstico.
+ * </p>
  */
 @Component
 public class DataInitializer implements CommandLineRunner {
+
+    private static final Logger logger = LoggerFactory.getLogger(DataInitializer.class);
 
     private final UsuarioRepository usuarioRepository;
     private final CamionRepository camionRepository;
@@ -52,61 +60,68 @@ public class DataInitializer implements CommandLineRunner {
      * de la base de datos si no existen previamente, evitando la duplicación de registros.
      * Se crean usuarios, camiones, alquileres y valoraciones con datos de prueba.
      *
+     * Se registran logs informativos para indicar el progreso de la inicialización.
+     *
      * @param args Argumentos de línea de comandos (no utilizados en este caso).
      * @throws Exception Si ocurre un error durante la inicialización.
      */
     @Override
     public void run(String... args) throws Exception {
-        // Verificar si ya existen usuarios, para evitar duplicados
         if (usuarioRepository.count() == 0) {
-            // Crear usuarios de prueba y guardarlos
+            logger.info("Inicializando usuarios de prueba...");
             usuarioRepository.save(new Usuario("Cliente1", "Juan", "Pérez", "juan.perez@correo.com", passwordEncoder.encode("12345"), "654123789", Usuario.Rol.CLIENTE));
             usuarioRepository.save(new Usuario("Cliente2", "Ana", "García", "ana.garcia@correo.com", passwordEncoder.encode("12345"), "987654321", Usuario.Rol.CLIENTE));
             usuarioRepository.save(new Usuario("Admin", "Pedro", " Rodríguez", "pedro.rodriguez@correo.com",  passwordEncoder.encode("12345"),"123456789", Usuario.Rol.ADMINISTRADOR));
             usuarioRepository.save(new Usuario("Empleado", "Luis", " Rodríguez", "luis.rodriguez@correo.com",  passwordEncoder.encode("12345"), "543210987", Usuario.Rol.EMPLEADO));
+            logger.info("Usuarios inicializados correctamente.");
+        } else {
+            logger.info("Usuarios ya existen en la base de datos. Se omite la inicialización.");
         }
 
-        // Verificar si ya existen camiones, para evitar duplicados
         if (camionRepository.count() == 0) {
-            // Insertar camiones de prueba
+            logger.info("Inicializando camiones de prueba...");
             camionRepository.save(new Camion("Mercedes", "Actros", 2020, 120.0, true, "Camión de carga pesada, ideal para transporte largo.", "Mercedes_Actros.jpg"));
             camionRepository.save(new Camion("Volvo", "FH16", 2021, 150.0, true, "Camión con capacidad para 40 toneladas.", "Volvo_FH16.jpg"));
             camionRepository.save(new Camion("Scania", "R450", 2022, 180.0, true, "Camión con capacidad para 50 toneladas.", "Scania_R450.jpg"));
-            // Nuevos camiones añadidos:
             camionRepository.save(new Camion("Mercedes", "Arocs", 2023, 140.0, true, "Camión diseñado para obras y transporte de materiales pesados.", "Mercedes_Arocs.jpg"));
             camionRepository.save(new Camion("Volvo", "FMX", 2024, 160.0, true, "Camión de construcción con gran capacidad para terrenos difíciles.", "Volvo_FMX.jpg"));
             camionRepository.save(new Camion("Scania", "S730", 2023, 200.0, true, "Camión premium de alta gama para largas distancias.", "Scania_S730.jpg"));
+            logger.info("Camiones inicializados correctamente.");
+        } else {
+            logger.info("Camiones ya existen en la base de datos. Se omite la inicialización.");
         }
 
-        // Verificar si ya existen alquileres, para evitar duplicados
         if (alquilerRepository.count() == 0) {
-            // Insertar alquileres de prueba
+            logger.info("Inicializando alquileres de prueba...");
             alquilerRepository.save(new Alquiler(
-                    usuarioRepository.findById(1).orElse(null), // Obtener el usuario por id
-                    camionRepository.findById(1).orElse(null), // Obtener el camión por id
-                    LocalDate.parse("2025-04-10"),  // Convertir String a LocalDate
-                    LocalDate.parse("2025-04-15"),  // Convertir String a LocalDate
+                    usuarioRepository.findById(1).orElse(null),
+                    camionRepository.findById(1).orElse(null),
+                    LocalDate.parse("2025-04-10"),
+                    LocalDate.parse("2025-04-15"),
                     600.0,
-                    Alquiler.Estado.FINALIZADO // Usar el enum Estado
+                    Alquiler.Estado.FINALIZADO
             ));
-
             alquilerRepository.save(new Alquiler(
-                    usuarioRepository.findById(2).orElse(null), // Obtener el usuario por id
-                    camionRepository.findById(2).orElse(null), // Obtener el camión por id
-                    LocalDate.parse("2025-04-12"),  // Convertir String a LocalDate
-                    LocalDate.parse("2025-04-18"),  // Convertir String a LocalDate
+                    usuarioRepository.findById(2).orElse(null),
+                    camionRepository.findById(2).orElse(null),
+                    LocalDate.parse("2025-04-12"),
+                    LocalDate.parse("2025-04-18"),
                     900.0,
-                    Alquiler.Estado.FINALIZADO  // Usar el enum Estado
+                    Alquiler.Estado.FINALIZADO
             ));
+            logger.info("Alquileres inicializados correctamente.");
+        } else {
+            logger.info("Alquileres ya existen en la base de datos. Se omite la inicialización.");
         }
+
         if (valoracionRepository.count() == 0) {
+            logger.info("Inicializando valoraciones de prueba...");
             Usuario cliente1 = usuarioRepository.findById(1).orElse(null);
             Usuario cliente2 = usuarioRepository.findById(2).orElse(null);
 
             if (cliente1 != null && cliente2 != null) {
                 for (int i = 1; i <= 6; i++) {
                     Camion camion = camionRepository.findById(i).orElse(null);
-
                     if (camion != null) {
                         switch (i) {
                             case 1 -> {
@@ -139,7 +154,12 @@ public class DataInitializer implements CommandLineRunner {
                         }
                     }
                 }
+                logger.info("Valoraciones inicializadas correctamente.");
+            } else {
+                logger.warn("No se pudieron inicializar valoraciones porque no se encontraron los usuarios necesarios.");
             }
+        } else {
+            logger.info("Valoraciones ya existen en la base de datos. Se omite la inicialización.");
         }
     }
 }

@@ -10,6 +10,8 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -21,20 +23,31 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
- * Controlador encargado de manejar las peticiones relacionadas con los alquileres.
- * Proporciona métodos para realizar alquileres, obtener alquileres y obtener alquileres por usuario.
+ * Controlador REST para gestionar las operaciones relacionadas con los alquileres.
  * <p>
- * Todos los métodos de este controlador manejan excepciones y devuelven respuestas HTTP adecuadas.
+ * Proporciona endpoints para realizar alquileres, obtener alquileres por diferentes criterios,
+ * así como para cambiar el estado de un alquiler.
  * </p>
+ *
+ * @since 1.0
  */
 @RestController
 @RequestMapping("/api/alquileres")
 @Tag(name = "Alquileres", description = "Operaciones relacionadas con los alquileres")
 public class AlquilerController {
 
-    private final AlquilerService alquilerService;
-    private UsuarioRepository usuarioRepository;
+    private static final Logger logger = LoggerFactory.getLogger(AlquilerController.class);
 
+
+    private final AlquilerService alquilerService;
+    private final UsuarioRepository usuarioRepository;
+
+    /**
+     * Constructor para inyección de dependencias.
+     *
+     * @param alquilerService    Servicio de gestión de alquileres.
+     * @param usuarioRepository  Repositorio para acceder a datos de usuarios.
+     */
     @Autowired
     public AlquilerController(AlquilerService alquilerService, UsuarioRepository usuarioRepository) {
         this.usuarioRepository = usuarioRepository;
@@ -42,17 +55,14 @@ public class AlquilerController {
     }
 
     /**
-     * Realiza un alquiler para un usuario específico con un camión y un rango de fechas.
-     * <p>
-     * Este método recibe los parámetros necesarios para realizar un alquiler, incluyendo las fechas
-     * de inicio y fin. Si los datos son válidos, el alquiler se registra en el sistema.
-     * </p>
+     * Endpoint para realizar un alquiler.
      *
-     * @param apodoUsuario El apodo del usuario que realiza el alquiler.
-     * @param camionId     El ID del camión que se alquila.
-     * @param fechaInicio  La fecha de inicio del alquiler en formato ISO (yyyy-MM-dd).
-     * @param fechaFin     La fecha de fin del alquiler en formato ISO (yyyy-MM-dd).
-     * @return {@link ResponseEntity} con el alquiler realizado o un código de error si ocurre alguna excepción.
+     * @param apodoUsuario Apodo del usuario que realiza el alquiler.
+     * @param camionId     ID del camión a alquilar.
+     * @param fechaInicio  Fecha de inicio del alquiler en formato yyyy-MM-dd.
+     * @param fechaFin     Fecha de fin del alquiler en formato yyyy-MM-dd.
+     * @return ResponseEntity con el alquiler creado y código HTTP 201 en caso de éxito,
+     *         404 si el usuario no existe, o 400 si hay error en la solicitud.
      */
     @PostMapping("/realizar")
     @Operation(
@@ -69,34 +79,35 @@ public class AlquilerController {
             @RequestParam @Parameter(description = "Fecha de inicio del alquiler (yyyy-MM-dd)") String fechaInicio,
             @RequestParam @Parameter(description = "Fecha de fin del alquiler (yyyy-MM-dd)") String fechaFin) {
 
-        // Convertir las fechas de String a LocalDate
+        logger.info("Intentando realizar alquiler para usuario '{}' con camión {} desde {} hasta {}", apodoUsuario, camionId, fechaInicio, fechaFin);
+
         LocalDate fechaInicioDate = LocalDate.parse(fechaInicio);
         LocalDate fechaFinDate = LocalDate.parse(fechaFin);
 
         Optional<Usuario> usuarioOpt = usuarioRepository.findByApodo(apodoUsuario);
         if (usuarioOpt.isEmpty()) {
+            logger.warn("Usuario con apodo '{}' no encontrado", apodoUsuario);
             return new ResponseEntity<>(null, HttpStatus.NOT_FOUND);
         }
+
         Usuario usuario = usuarioOpt.get();
+
         try {
-            // Llamar al servicio para realizar el alquiler
             Alquiler alquiler = alquilerService.realizarAlquiler(usuario.getIdUsuario(), camionId, fechaInicioDate, fechaFinDate);
+            logger.info("Alquiler realizado correctamente: idAlquiler={}", alquiler.getIdAlquiler());
             return new ResponseEntity<>(alquiler, HttpStatus.CREATED);
         } catch (IllegalArgumentException | IllegalStateException e) {
-            // Manejar excepciones, como usuario o camión no encontrado, o camión no disponible
+            logger.error("Error al realizar alquiler: {}", e.getMessage());
             return new ResponseEntity<>(null, HttpStatus.BAD_REQUEST);
         }
     }
 
     /**
-     * Obtiene los detalles de un alquiler por su ID.
-     * <p>
-     * Este método devuelve la información de un alquiler existente dado su identificador.
-     * Si el alquiler no se encuentra, devuelve un código de error 404.
-     * </p>
+     * Obtiene un alquiler por su ID.
      *
-     * @param alquilerId El ID del alquiler que se desea obtener.
-     * @return {@link ResponseEntity} con los detalles del alquiler o un error si no se encuentra.
+     * @param alquilerId ID del alquiler.
+     * @return ResponseEntity con el alquiler encontrado y código HTTP 200,
+     *         o 404 si no se encuentra el alquiler.
      */
     @GetMapping("/{alquilerId}")
     @Operation(
@@ -108,24 +119,23 @@ public class AlquilerController {
             }
     )
     public ResponseEntity<Alquiler> obtenerAlquiler(@PathVariable @Parameter(description = "ID del alquiler") int alquilerId) {
+        logger.info("Solicitando alquiler con ID {}", alquilerId);
         try {
             Alquiler alquiler = alquilerService.obtenerAlquiler(alquilerId);
+            logger.info("Alquiler encontrado: idAlquiler={}", alquilerId);
             return new ResponseEntity<>(alquiler, HttpStatus.OK);
         } catch (IllegalArgumentException e) {
-            // Si no se encuentra el alquiler
+            logger.warn("Alquiler con ID {} no encontrado", alquilerId);
             return new ResponseEntity<>(null, HttpStatus.NOT_FOUND);
         }
     }
 
     /**
-     * Obtiene todos los alquileres realizados por un usuario específico.
-     * <p>
-     * Este método devuelve todos los alquileres hechos por un usuario, identificados por su ID.
-     * Si el usuario no tiene alquileres o no existe, se devuelve un error 404.
-     * </p>
+     * Obtiene la lista de alquileres realizados por un usuario.
      *
-     * @param usuarioId El ID del usuario para el que se quieren obtener los alquileres.
-     * @return {@link ResponseEntity} con la lista de alquileres del usuario o un error si no se encuentran.
+     * @param usuarioId ID del usuario.
+     * @return ResponseEntity con la lista de alquileres y código HTTP 200,
+     *         o 404 si el usuario no existe o no tiene alquileres.
      */
     @GetMapping("/usuario/{usuarioId}")
     @Operation(
@@ -137,52 +147,52 @@ public class AlquilerController {
             }
     )
     public ResponseEntity<List<Alquiler>> obtenerAlquileresPorUsuario(@PathVariable @Parameter(description = "ID del usuario") int usuarioId) {
+        logger.info("Solicitando alquileres para usuario con ID {}", usuarioId);
         try {
             List<Alquiler> alquileres = alquilerService.obtenerAlquileresPorUsuario(usuarioId);
+            logger.info("Se encontraron {} alquiler(es) para usuario {}", alquileres.size(), usuarioId);
             return new ResponseEntity<>(alquileres, HttpStatus.OK);
         } catch (IllegalArgumentException e) {
-            // Si no se encuentra el usuario
+            logger.warn("Usuario con ID {} no encontrado o sin alquileres", usuarioId);
             return new ResponseEntity<>(null, HttpStatus.NOT_FOUND);
         }
     }
 
     /**
-     * Obtiene todos los alquileres realizados para un camión.
-     * <p>
-     * Este método devuelve todos los alquileres hechos para un camión, identificados por su ID.
-     * Si el ListaCamiones no tiene alquileres o no existe, se devuelve un error 404.
-     * </p>
+     * Obtiene la lista de alquileres para un camión específico.
      *
-     * @param camionId El ID del ListaCamiones para el que se quieren obtener los alquileres
-     * @return {@link ResponseEntity} con la lista de alquileres del ListaCamiones o un error si no se encuentran
+     * @param camionId ID del camión.
+     * @return ResponseEntity con la lista de alquileres y código HTTP 200,
+     *         o 404 si el camión no existe o no tiene alquileres.
      */
     @GetMapping("/camion/{camionId}")
     @Operation(
-            summary = "Obtener alquileres por ListaCamiones",
-            description = "Este método permite obtener todos los alquileres realizados para un ListaCamiones.",
+            summary = "Obtener alquileres por camión",
+            description = "Este método permite obtener todos los alquileres realizados para un camión.",
             responses = {
                     @ApiResponse(responseCode = "200", description = "Alquileres encontrados"),
-                    @ApiResponse(responseCode = "404", description = "Camion no encontrado o sin alquileres")
+                    @ApiResponse(responseCode = "404", description = "Camión no encontrado o sin alquileres")
             }
     )
-    public ResponseEntity<List<Alquiler>> obtenerAlquileresPorCamion(@PathVariable @Parameter(description = "ID del ListaCamiones") int camionId) {
+    public ResponseEntity<List<Alquiler>> obtenerAlquileresPorCamion(@PathVariable @Parameter(description = "ID del camión") int camionId) {
+        logger.info("Solicitando alquileres para camión con ID {}", camionId);
         try {
             List<Alquiler> alquileres = alquilerService.obtenerAlquileresPorCamion(camionId);
+            logger.info("Se encontraron {} alquiler(es) para camión {}", alquileres.size(), camionId);
             return new ResponseEntity<>(alquileres, HttpStatus.OK);
         } catch (IllegalArgumentException e) {
-            // Si no se encuentra el ListaCamiones
+            logger.warn("Camión con ID {} no encontrado o sin alquileres", camionId);
             return new ResponseEntity<>(null, HttpStatus.NOT_FOUND);
         }
     }
 
     /**
-     * Cambia el estado de un alquiler.
-     * <p>
-     * Este método permite actualizar el estado de un alquiler (por ejemplo, "EN_PROCESO", "FINALIZADO").
-     * Si el estado es inválido o el alquiler no se encuentra, se devuelve un error 400.
-     * </p>
+     * Cambia el estado de un alquiler existente.
      *
-     * @return {@link ResponseEntity} con el alquiler actualizado o un error si el estado es inválido.
+     * @param idAlquiler      ID del alquiler a modificar.
+     * @param cambioEstadoDTO DTO que contiene el nuevo estado del alquiler.
+     * @return ResponseEntity con mensaje de éxito y código HTTP 200,
+     *         o error con código HTTP 400 si el estado es inválido o el alquiler no existe.
      */
     @PutMapping("/{idAlquiler}/estado")
     @Operation(
@@ -196,15 +206,22 @@ public class AlquilerController {
     public ResponseEntity<?> cambiarEstado(
             @PathVariable int idAlquiler,
             @RequestBody CambioEstadoAlquilerDTO cambioEstadoDTO) {
+        logger.info("Intentando cambiar estado del alquiler {} a '{}'", idAlquiler, cambioEstadoDTO.getNuevoEstado());
         try {
             alquilerService.cambiarEstadoAlquiler(idAlquiler, cambioEstadoDTO.getNuevoEstado());
+            logger.info("Estado del alquiler {} actualizado correctamente", idAlquiler);
             return ResponseEntity.ok("Estado del alquiler actualizado correctamente");
         } catch (IllegalArgumentException e) {
+            logger.error("Error al cambiar estado del alquiler {}: {}", idAlquiler, e.getMessage());
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of("error", e.getMessage()));
         }
     }
 
-
+    /**
+     * Obtiene la lista completa de todos los alquileres.
+     *
+     * @return ResponseEntity con la lista de alquileres y código HTTP 200.
+     */
     @GetMapping("/all")
     @Operation(
             summary = "Obtener todos los alquileres",
@@ -214,7 +231,9 @@ public class AlquilerController {
             }
     )
     public ResponseEntity<List<AlquilerListDTO>> obtenerAlquileres() {
+        logger.info("Solicitando lista completa de alquileres");
         List<AlquilerListDTO> lista = alquilerService.listarAlquileres();
+        logger.info("Lista completa de alquileres obtenida con {} registros", lista.size());
         return ResponseEntity.ok(lista);
     }
 

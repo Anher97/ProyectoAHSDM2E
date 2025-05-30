@@ -30,7 +30,7 @@
                   <v-date-picker
                       v-model="fechaFin"
                       label="Fecha de Fin"
-                      :min="fechaInicio"
+                      :min="minFechaFin"
                       required
                   />
                   <div v-if="errorFechaFin" class="error-message">{{ errorFechaFin }}</div>
@@ -71,9 +71,12 @@ const usuario = ref(null)
 
 const apodoUsuario = computed(() => store.getters.apodoUsuario)
 
-const hoy = new Date().toISOString().split('T')[0]
-const fechaInicio = ref(hoy)
+// Siempre usar objeto Date
+const fechaInicio = ref(new Date())
 const fechaFin = ref(null)
+
+// Usar fecha mínima para el picker como string ISO (yyyy-MM-dd)
+const hoy = new Date().toISOString().split('T')[0]
 
 // Errores de validación
 const errorFechaInicio = ref('')
@@ -82,10 +85,9 @@ const errorFechaFin = ref('')
 // Validación general del formulario
 const formValido = ref(false)
 
-// Formatea date o string ISO a yyyy-MM-dd
+// Formatea objeto Date a yyyy-MM-dd para enviar al backend
 function formatDate(date) {
-  if (!date) return null
-  if (typeof date === 'string') return date
+  if (!(date instanceof Date)) return null
   return date.toISOString().split('T')[0]
 }
 
@@ -101,12 +103,17 @@ function validarFechas() {
     errorFechaFin.value = 'La fecha de fin es obligatoria.'
   }
 
-  if (fechaInicio.value && fechaFin.value) {
-    // Compara strings yyyy-MM-dd directamente (funciona porque el formato es ISO ordenado)
-    if (fechaFin.value < fechaInicio.value) {
+  if (fechaInicio.value instanceof Date && fechaFin.value instanceof Date) {
+    const inicio = fechaInicio.value.getTime()
+    const fin = fechaFin.value.getTime()
+
+    if (fin < inicio) {
       errorFechaFin.value = 'La fecha de fin no puede ser anterior a la fecha de inicio.'
     }
   }
+
+  console.log('Fecha Inicio:', fechaInicio.value)
+  console.log('Fecha Fin:', fechaFin.value)
 
   formValido.value =
       !errorFechaInicio.value &&
@@ -115,16 +122,20 @@ function validarFechas() {
       fechaFin.value
 }
 
-// Observamos cambios en fechas para validar en tiempo real
+// Calcular la fecha mínima para la fecha de fin
+const minFechaFin = computed(() => {
+  if (!(fechaInicio.value instanceof Date)) return hoy
+  return formatDate(fechaInicio.value)
+})
+
+// Observar cambios en fechas para validar en tiempo real
 watch([fechaInicio, fechaFin], validarFechas, { immediate: true })
 
+// Cargar datos al montar
 onMounted(async () => {
   try {
     const camionRes = await api.get('/api/camiones/marca-modelo', {
-      params: {
-        marca: marca.value,
-        modelo: modelo.value,
-      },
+      params: { marca: marca.value, modelo: modelo.value }
     })
     camion.value = camionRes.data
 
@@ -135,6 +146,7 @@ onMounted(async () => {
   }
 })
 
+// Enviar formulario
 async function crearAlquiler() {
   validarFechas()
   if (!formValido.value) {
@@ -159,6 +171,7 @@ async function crearAlquiler() {
   }
 }
 </script>
+
 
 <style>
 .error-message {

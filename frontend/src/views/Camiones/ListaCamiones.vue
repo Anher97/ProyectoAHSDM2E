@@ -158,9 +158,18 @@ export default {
   border: 1px solid black;
 }
 
-.v-data-table__td {
-  border: 1px solid black; /* Cambié de #ddd a black para mejor visibilidad */
+.v-data-table th,
+.v-data-table td {
+  border: 1px solid black !important;
   text-align: center;
 }
+
+/* Modo oscuro */
+.v-theme--dark .v-data-table th,
+.v-theme--dark .v-data-table td {
+  border: 1px solid white !important;
+  color: white !important;
+}
+
 
 </style>

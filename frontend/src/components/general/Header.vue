@@ -17,7 +17,7 @@
     <v-spacer></v-spacer>
 
     <div v-if="!isLoggedIn">
-      <v-btn to="/login" text>Login</v-btn>
+      <v-btn to="/login" text>Iniciar sesión</v-btn>
       <v-btn to="/crear-usuario" text>Crear Usuario</v-btn>
     </div>
 

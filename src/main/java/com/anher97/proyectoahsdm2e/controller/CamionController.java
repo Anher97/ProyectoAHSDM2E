@@ -6,6 +6,8 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -14,15 +16,20 @@ import java.util.Map;
 
 /**
  * Controlador encargado de manejar las peticiones relacionadas con los camiones.
- * Proporciona métodos para obtener camiones, crear camiones, eliminar camiones y obtener todos los camiones.
+ * Proporciona métodos para obtener camiones, crear camiones, eliminar camiones y actualizar disponibilidad.
  * <p>
- * Todos los métodos de este controlador manejan excepciones y devuelven respuestas HTTP adecuadas.
+ * Todos los métodos manejan excepciones y devuelven respuestas HTTP adecuadas.
  * </p>
+ *
+ * @since 1.0
  */
 @RestController
 @RequestMapping("/api/camiones")
 @Tag(name = "Camiones", description = "Operaciones relacionadas con los camiones")
 public class CamionController {
+
+    private static final Logger logger = LoggerFactory.getLogger(CamionController.class);
+
 
     private final CamionService camionService;
 
@@ -33,13 +40,9 @@ public class CamionController {
 
     /**
      * Obtiene los detalles de un camión por su ID.
-     * <p>
-     * Este método devuelve la información de un camión existente dado su identificador.
-     * Si el camión no se encuentra, devuelve un código de error 404.
-     * </p>
      *
      * @param id El ID del camión que se desea obtener.
-     * @return {@link ResponseEntity} con los detalles del camión o un error si no se encuentra.
+     * @return {@link ResponseEntity} con los detalles del camión o error 404 si no se encuentra.
      */
     @GetMapping("/{id}")
     @Operation(
@@ -52,19 +55,21 @@ public class CamionController {
     )
     public ResponseEntity<Camion> getCamionById(
             @PathVariable @Parameter(description = "ID del camión") int id) {
+        logger.info("Solicitud para obtener camión con ID {}", id);
         Camion camion = camionService.getCamionById(id);
-        return camion != null ? ResponseEntity.ok(camion) : ResponseEntity.notFound().build();
+        if (camion == null) {
+            logger.warn("Camión con ID {} no encontrado", id);
+            return ResponseEntity.notFound().build();
+        }
+        logger.info("Camión con ID {} encontrado", id);
+        return ResponseEntity.ok(camion);
     }
 
     /**
      * Crea un nuevo camión en el sistema.
-     * <p>
-     * Este método recibe un objeto `Camion` en el cuerpo de la solicitud y lo guarda en la base de datos.
-     * Si la creación es exitosa, retorna el camión creado.
-     * </p>
      *
      * @param camion El objeto `Camion` que se desea crear.
-     * @return {@link ResponseEntity} con el camión creado o un error si la creación falla.
+     * @return {@link ResponseEntity} con el camión creado o error 400 si la solicitud es inválida.
      */
     @PostMapping("/crear")
     @Operation(
@@ -76,20 +81,19 @@ public class CamionController {
             }
     )
     public ResponseEntity<?> createCamion(@RequestBody Camion camion) {
+        logger.info("Intento de creación de camión: marca='{}', modelo='{}'", camion.getMarca(), camion.getModelo());
         try {
             Camion nuevoCamion = camionService.saveCamion(camion);
+            logger.info("Camión creado con ID {}", nuevoCamion.getIdCamion());
             return ResponseEntity.status(201).body(nuevoCamion);
         } catch (IllegalArgumentException e) {
+            logger.error("Error al crear camión: {}", e.getMessage());
             return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
         }
     }
 
-
     /**
      * Obtiene una lista de todos los camiones en el sistema.
-     * <p>
-     * Este método devuelve todos los camiones almacenados en el sistema.
-     * </p>
      *
      * @return {@link ResponseEntity} con la lista de todos los camiones.
      */
@@ -103,18 +107,16 @@ public class CamionController {
             }
     )
     public ResponseEntity<Iterable<Camion>> getAllCamiones() {
+        logger.info("Solicitud para obtener todos los camiones");
         Iterable<Camion> camiones = camionService.getAllCamiones();
         return ResponseEntity.ok(camiones);
     }
 
     /**
      * Elimina un camión por su ID.
-     * <p>
-     * Este método elimina un camión del sistema dado su ID. Si el camión no se encuentra, devuelve un error 404.
-     * </p>
      *
      * @param id El ID del camión que se desea eliminar.
-     * @return {@link ResponseEntity} sin contenido si la eliminación es exitosa.
+     * @return {@link ResponseEntity} con mensaje de confirmación o error si no se encuentra.
      */
     @DeleteMapping("/{id}")
     @Operation(
@@ -127,16 +129,38 @@ public class CamionController {
     )
     public ResponseEntity<Map<String, String>> deleteCamion(
             @PathVariable @Parameter(description = "ID del camión a eliminar") int id) {
+        logger.info("Intento de eliminación de camión con ID {}", id);
         String mensaje = camionService.deleteCamion(id);
+        logger.info("Resultado eliminación camión ID {}: {}", id, mensaje);
         return ResponseEntity.ok(Map.of("message", mensaje));
     }
 
+    /**
+     * Obtiene un camión filtrando por marca y modelo.
+     *
+     * @param marca  Marca del camión.
+     * @param modelo Modelo del camión.
+     * @return {@link ResponseEntity} con el camión o error 404 si no se encuentra.
+     */
     @GetMapping("/marca-modelo")
     public ResponseEntity<Camion> getByMarcaYModelo(@RequestParam String marca, @RequestParam String modelo) {
+        logger.info("Solicitud para obtener camión con marca '{}' y modelo '{}'", marca, modelo);
         Camion camion = camionService.getCamionByMarcaYModelo(marca, modelo);
-        return camion != null ? ResponseEntity.ok(camion) : ResponseEntity.notFound().build();
+        if (camion == null) {
+            logger.warn("Camión con marca '{}' y modelo '{}' no encontrado", marca, modelo);
+            return ResponseEntity.notFound().build();
+        }
+        logger.info("Camión con marca '{}' y modelo '{}' encontrado", marca, modelo);
+        return ResponseEntity.ok(camion);
     }
 
+    /**
+     * Actualiza la disponibilidad de un camión dado su ID.
+     *
+     * @param id   ID del camión.
+     * @param body Mapa con el nuevo estado de disponibilidad (clave "disponibilidad").
+     * @return {@link ResponseEntity} con mensaje de éxito o error.
+     */
     @PutMapping("/{id}/disponibilidad")
     @Operation(
             summary = "Actualizar disponibilidad del camión",
@@ -150,16 +174,20 @@ public class CamionController {
             @PathVariable int id,
             @RequestBody Map<String, Boolean> body) {
 
+        logger.info("Solicitud para actualizar disponibilidad del camión ID {}", id);
+
         if (!body.containsKey("disponibilidad")) {
+            logger.warn("Falta campo 'disponibilidad' en la solicitud para camión ID {}", id);
             return ResponseEntity.badRequest().body(Map.of("error", "Falta campo 'disponibilidad'"));
         }
 
         try {
             camionService.actualizarDisponibilidadCamion(id, body.get("disponibilidad"));
+            logger.info("Disponibilidad actualizada correctamente para camión ID {}", id);
             return ResponseEntity.ok(Map.of("message", "Disponibilidad actualizada"));
         } catch (IllegalArgumentException e) {
+            logger.error("Error al actualizar disponibilidad camión ID {}: {}", id, e.getMessage());
             return ResponseEntity.status(404).body(Map.of("error", e.getMessage()));
         }
     }
-
 }

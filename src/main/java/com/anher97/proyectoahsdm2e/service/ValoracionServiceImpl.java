@@ -6,6 +6,8 @@ import com.anher97.proyectoahsdm2e.entity.Valoracion;
 import com.anher97.proyectoahsdm2e.repository.CamionRepository;
 import com.anher97.proyectoahsdm2e.repository.UsuarioRepository;
 import com.anher97.proyectoahsdm2e.repository.ValoracionRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -13,11 +15,13 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Servicio encargado de gestionar las operaciones relacionadas con las valoraciones.
- * Este servicio permite crear nuevas valoraciones y obtener las valoraciones de un camión.
+ * Implementación del servicio {@link ValoracionService} encargado de gestionar
+ * las operaciones relacionadas con las valoraciones de camiones por parte de usuarios.
  */
 @Service
 public class ValoracionServiceImpl implements ValoracionService {
+
+    private static final Logger log = LoggerFactory.getLogger(ValoracionServiceImpl.class);
 
     private final ValoracionRepository valoracionRepository;
     private final CamionRepository camionRepository;
@@ -38,72 +42,66 @@ public class ValoracionServiceImpl implements ValoracionService {
     }
 
     /**
-     * Crea una nueva valoración para un camión realizado por un usuario.
-     *
-     * La puntuación de la valoración debe estar entre 1 y 5, de lo contrario se lanzará una excepción.
-     * Si no se encuentra el camión o el usuario, también se lanzará una excepción.
-     *
-     * @param camionId  El ID del camión que se está valorando.
-     * @param usuarioId El ID del usuario que realiza la valoración.
-     * @param comentario El comentario que acompaña la valoración.
-     * @param puntuacion La puntuación de la valoración, debe estar entre 1 y 5.
-     * @return La nueva valoración creada.
-     * @throws IllegalArgumentException Si la puntuación es inválida o si el camión o usuario no se encuentran.
+     * {@inheritDoc}
      */
+    @Override
     public Valoracion crearValoracion(int camionId, int usuarioId, String comentario, int puntuacion) {
-        // Validación de la puntuación
+        log.info("Creando valoración para Camión ID {} por Usuario ID {}", camionId, usuarioId);
+
         if (puntuacion < 1 || puntuacion > 5) {
+            log.warn("Puntuación inválida: {}", puntuacion);
             throw new IllegalArgumentException("La puntuación debe ser entre 1 y 5.");
         }
 
-        // Buscar el camión y el usuario en sus respectivos repositorios
         Optional<Camion> camionOpt = camionRepository.findById(camionId);
         Optional<Usuario> usuarioOpt = usuarioRepository.findById(usuarioId);
 
-        // Comprobar si el camión o el usuario no existen
         if (camionOpt.isEmpty() || usuarioOpt.isEmpty()) {
+            log.error("Camión o Usuario no encontrados (camionId={}, usuarioId={})", camionId, usuarioId);
             throw new IllegalArgumentException("Camión o Usuario no encontrados.");
         }
 
-        // Obtener las instancias de camión y usuario
         Camion camion = camionOpt.get();
         Usuario usuario = usuarioOpt.get();
 
-        // Crear la nueva valoración
         Valoracion valoracion = new Valoracion();
         valoracion.setCamion(camion);
         valoracion.setUsuario(usuario);
         valoracion.setComentario(comentario);
         valoracion.setPuntuacion(puntuacion);
 
-        // Guardar y devolver la valoración creada
-        return valoracionRepository.save(valoracion);
+        Valoracion guardada = valoracionRepository.save(valoracion);
+        log.info("Valoración creada con ID {}", guardada.getIdValoracion());
+        return guardada;
     }
 
     /**
-     * Obtiene todas las valoraciones asociadas a un camión específico.
-     *
-     * @param camionId El ID del camión cuyos comentarios se desean obtener.
-     * @return Una lista de valoraciones para el camión con el ID proporcionado.
+     * {@inheritDoc}
      */
+    @Override
     public List<Valoracion> obtenerValoracionesDeCamion(int camionId) {
-        // Buscar todas las valoraciones asociadas al camión
+        log.debug("Obteniendo valoraciones para Camión ID {}", camionId);
         return valoracionRepository.findByCamion_IdCamion(camionId);
     }
 
     /**
-     * Obtiene todas las valoraciones realizadas por un usuario específico.
-     *
-     * @param usuarioId El ID del usuario cuyos comentarios se desean obtener.
-     * @return Una lista de valoraciones para el camión con el ID proporcionado.
+     * {@inheritDoc}
      */
+    @Override
     public List<Valoracion> obtenerValoracionesDeUsuario(int usuarioId) {
-        // Buscar todas las valoraciones realizadas por el usuario
+        log.debug("Obteniendo valoraciones para Usuario ID {}", usuarioId);
         return valoracionRepository.findByUsuario_IdUsuario(usuarioId);
     }
 
+    /**
+     * {@inheritDoc}
+     */
+    @Override
     public Valoracion crearValoracionPorNombre(String marca, String modelo, String apodo, String comentario, int puntuacion) {
+        log.info("Creando valoración para Camión [{} {}] por Usuario [{}]", marca, modelo, apodo);
+
         if (puntuacion < 1 || puntuacion > 5) {
+            log.warn("Puntuación inválida: {}", puntuacion);
             throw new IllegalArgumentException("La puntuación debe ser entre 1 y 5.");
         }
 
@@ -111,6 +109,7 @@ public class ValoracionServiceImpl implements ValoracionService {
         Optional<Usuario> usuarioOpt = usuarioRepository.findByApodo(apodo);
 
         if (camionOpt.isEmpty() || usuarioOpt.isEmpty()) {
+            log.error("Camión o Usuario no encontrados (marca={}, modelo={}, apodo={})", marca, modelo, apodo);
             throw new IllegalArgumentException("Camión o Usuario no encontrados.");
         }
 
@@ -120,7 +119,8 @@ public class ValoracionServiceImpl implements ValoracionService {
         valoracion.setComentario(comentario);
         valoracion.setPuntuacion(puntuacion);
 
-        return valoracionRepository.save(valoracion);
+        Valoracion guardada = valoracionRepository.save(valoracion);
+        log.info("Valoración creada con ID {}", guardada.getIdValoracion());
+        return guardada;
     }
-
 }
