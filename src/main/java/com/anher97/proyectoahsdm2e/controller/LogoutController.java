@@ -1,8 +1,11 @@
 package com.anher97.proyectoahsdm2e.controller;
 
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.ResponseEntity;
@@ -19,6 +22,7 @@ import org.springframework.web.bind.annotation.RestController;
  * </p>
  */
 @RestController
+@Tag(name = "LogoutController", description = "Controlador para cierre de sesión")
 public class LogoutController {
 
     private static final Logger logger = LoggerFactory.getLogger(LogoutController.class);
@@ -36,6 +40,13 @@ public class LogoutController {
      */
     @CrossOrigin(origins = "http://localhost:5173", allowCredentials = "true")
     @PostMapping("/logout")
+    @Operation(
+            summary = "Cerrar sesión",
+            description = "Invalida la sesión del usuario, limpia el contexto de seguridad y elimina la cookie de sesión.",
+            responses = {
+                    @ApiResponse(responseCode = "200", description = "Logout exitoso"),
+            }
+    )
     public ResponseEntity<?> logout(HttpServletRequest request, HttpServletResponse response) {
         logger.info("Solicitud de logout recibida");
 

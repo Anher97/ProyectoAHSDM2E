@@ -4,6 +4,8 @@ import com.anher97.proyectoahsdm2e.entity.Camion;
 import com.anher97.proyectoahsdm2e.service.CamionService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.slf4j.Logger;
@@ -143,7 +145,23 @@ public class CamionController {
      * @return {@link ResponseEntity} con el camión o error 404 si no se encuentra.
      */
     @GetMapping("/marca-modelo")
-    public ResponseEntity<Camion> getByMarcaYModelo(@RequestParam String marca, @RequestParam String modelo) {
+    @Operation(
+            summary = "Obtener camión por marca y modelo",
+            description = "Devuelve un camión que coincide con la marca y el modelo especificados.",
+            responses = {
+                    @ApiResponse(responseCode = "200", description = "Camión encontrado",
+                            content = @Content(schema = @Schema(implementation = Camion.class))),
+                    @ApiResponse(responseCode = "404", description = "Camión no encontrado",
+                            content = @Content)
+            }
+    )
+    public ResponseEntity<Camion> getByMarcaYModelo(
+            @Parameter(description = "Marca del camión", example = "Volvo", required = true)
+            @RequestParam String marca,
+
+            @Parameter(description = "Modelo del camión", example = "FH16", required = true)
+            @RequestParam String modelo) {
+
         logger.info("Solicitud para obtener camión con marca '{}' y modelo '{}'", marca, modelo);
         Camion camion = camionService.getCamionByMarcaYModelo(marca, modelo);
         if (camion == null) {
@@ -153,6 +171,7 @@ public class CamionController {
         logger.info("Camión con marca '{}' y modelo '{}' encontrado", marca, modelo);
         return ResponseEntity.ok(camion);
     }
+
 
     /**
      * Actualiza la disponibilidad de un camión dado su ID.

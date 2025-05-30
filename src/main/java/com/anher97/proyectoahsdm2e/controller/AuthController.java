@@ -6,6 +6,10 @@ import com.anher97.proyectoahsdm2e.dto.LoginRequest;
 import com.anher97.proyectoahsdm2e.entity.Usuario;
 import com.anher97.proyectoahsdm2e.security.jwt.JwtUtil;
 import com.anher97.proyectoahsdm2e.service.UsuarioServiceImpl;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -14,7 +18,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -40,14 +43,6 @@ public class AuthController {
     private final UsuarioServiceImpl usuarioService;
     private final PasswordEncoder passwordEncoder;
 
-    /**
-     * Constructor para inyección de dependencias.
-     *
-     * @param authManager     Componente para manejar la autenticación.
-     * @param jwtUtil         Utilidad para generación y validación de tokens JWT.
-     * @param usuarioService  Servicio para acceder a datos de usuarios.
-     * @param passwordEncoder Codificador para validar contraseñas.
-     */
     public AuthController(AuthenticationManager authManager, JwtUtil jwtUtil, UsuarioServiceImpl usuarioService, PasswordEncoder passwordEncoder) {
         this.authManager = authManager;
         this.jwtUtil = jwtUtil;
@@ -65,7 +60,17 @@ public class AuthController {
      * @return ResponseEntity con el token JWT o un mensaje de error.
      */
     @PostMapping("/login")
-    public ResponseEntity<?> login(@RequestBody LoginRequest request) {
+    @Operation(
+            summary = "Iniciar sesión",
+            description = "Recibe las credenciales del usuario y devuelve un token JWT si la autenticación es exitosa.",
+            responses = {
+                    @ApiResponse(responseCode = "200", description = "Login exitoso, token JWT devuelto",
+                            content = @Content(schema = @Schema(implementation = JwtResponse.class))),
+                    @ApiResponse(responseCode = "401", description = "Credenciales inválidas o usuario no encontrado",
+                            content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+            }
+    )
+    public ResponseEntity<?> login(@org.springframework.web.bind.annotation.RequestBody LoginRequest request) {
         logger.info("Intento de login para usuario '{}'", request.getUsername());
 
         Optional<Usuario> usuarioOpt = usuarioService.getUsuarioByApodo(request.getUsername());
