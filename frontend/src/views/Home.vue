@@ -1,62 +1,108 @@
 <template>
   <v-container fluid class="py-6 px-4">
-    <v-row dense>
-      <v-col
-          v-for="camion in camionesDisponibles"
-          :key="camion.idCamion"
-          cols="12"
-          sm="6"
-          md="4"
-      >
-        <v-card
-            class="transition-card camion-card"
-            color="surface"
-            elevation="6"
-            rounded="lg"
-            @click="verDetalle(camion)"
-            :class="{ 'hovered': hover === camion.idCamion }"
-            @mouseover="hover = camion.idCamion"
-            @mouseleave="hover = null"
-        >
-          <v-img
-              :src="`http://localhost:8080/img/camiones/${camion.imagen}`"
-              :height="getImageHeight(camion.idCamion)"
-              cover
-              class="rounded-t-lg transition-img"
-              @load="onImageLoad(camion.idCamion)"
+    <v-row>
+      <v-col cols="12" md="3">
+      <v-card class="pa-4 fill-height d-flex flex-column justify-space-between">
+        <div>
+          <!-- FILTRO POR MARCA -->
+          <v-select
+              v-model="filtroMarca"
+              :items="marcasDisponibles"
+              label="Filtrar por marca"
+              prepend-inner-icon="mdi-truck"
+              clearable
+              dense
           />
 
-          <v-card-title class="text-h6 font-weight-bold pt-4 pb-2">
-            {{ camion.marca }} {{ camion.modelo }}
-          </v-card-title>
+          <!-- FILTRO POR PRECIO -->
+          <v-slider
+              v-model="filtroPrecioMaximo"
+              :max="precioMaximo"
+              :min="precioMinimo"
+              step="10"
+              label="Precio máximo (€)"
+              class="mt-6"
+              thumb-label
+              hide-details
+          />
+          <div class="text-caption text-right mt-1">Hasta {{ filtroPrecioMaximo }} €</div>
 
-          <v-card-subtitle class="text-subtitle-2 text-grey-darken-1">
-            Año: {{ camion.anio }} &nbsp;•&nbsp; Precio/día: <strong>{{ camion.precioPorDia }} €</strong>
-          </v-card-subtitle>
-
-          <v-divider class="my-2" />
-
-          <v-card-text class="text-body-2 pb-2">
-            {{ camion.descripcion }}
-          </v-card-text>
-
-          <v-card-actions class="justify-start px-4 pb-4">
+          <!-- FILTRO POR VALORACIÓN -->
+          <div class="mt-6">
+            <label class="text-subtitle-2">Valoración mínima</label>
             <v-rating
-                :model-value="getPromedioValoraciones(camion.valoraciones)"
+                v-model="filtroValoracionMinima"
                 color="amber"
+                background-color="grey lighten-1"
+                dense
                 half-increments
-                readonly
-                size="small"
             />
-            <span class="ml-2 text-caption grey--text">
-              ({{ camion.valoraciones?.length || 0 }} valoraciones)
-            </span>
-          </v-card-actions>
-        </v-card>
+          </div>
+        </div>
+
+      </v-card>
+      </v-col>
+      <!-- Contenido principal -->
+      <v-col cols="12" md="9">
+        <v-row dense>
+          <v-col
+              v-for="camion in camionesFiltrados"
+              :key="camion.idCamion"
+              cols="12"
+              sm="6"
+              md="4"
+          >
+            <v-card
+                class="transition-card camion-card igual-altura"
+                color="surface"
+                elevation="6"
+                rounded="lg"
+                @click="verDetalle(camion)"
+                :class="{ 'hovered': hover === camion.idCamion }"
+                @mouseover="hover = camion.idCamion"
+                @mouseleave="hover = null"
+            >
+              <v-img
+                  :src="`http://localhost:8080/img/camiones/${camion.imagen}`"
+                  height="200px"
+                  cover
+                  class="rounded-t-lg"
+              />
+
+              <v-card-title class="text-h6 font-weight-bold pt-4 pb-2">
+                {{ camion.marca }} {{ camion.modelo }}
+              </v-card-title>
+
+              <v-card-subtitle class="text-subtitle-2 text-grey-darken-1">
+                Año: {{ camion.anio }} • Precio/día: <strong>{{ camion.precioPorDia }} €</strong>
+              </v-card-subtitle>
+
+              <v-divider class="my-2" />
+
+              <v-card-text class="text-body-2 pb-2">
+                {{ camion.descripcion }}
+              </v-card-text>
+
+              <v-card-actions class="justify-start px-4 pb-4">
+                <v-rating
+                    :model-value="getPromedioValoraciones(camion.valoraciones)"
+                    color="amber"
+                    half-increments
+                    readonly
+                    size="small"
+                />
+                <span class="ml-2 text-caption grey--text">
+                  ({{ camion.valoraciones?.length || 0 }} valoraciones)
+                </span>
+              </v-card-actions>
+            </v-card>
+          </v-col>
+        </v-row>
       </v-col>
     </v-row>
   </v-container>
 </template>
+
 
 <script>
 import {reactive} from 'vue';
@@ -68,20 +114,31 @@ export default {
       camiones: [],
       baseUrl: 'http://localhost:8080/img/camiones',
       hover: null,
+      filtroMarca: '',
+      marcasDisponibles: [], // <- NUEVO
       imageDimensions: reactive({}),
+      filtroPrecioMaximo: 200,
+      filtroValoracionMinima: 0,
+      precioMinimo: 0,
+      precioMaximo: 200,
     };
   },
-
   mounted() {
-    api
-        .get('/api/camiones')
+    api.get('/api/camiones')
         .then((response) => {
           this.camiones = response.data;
-          // Para cada camión, obtener sus valoraciones
+
+          // Extraer marcas únicas
+          const marcas = new Set(this.camiones.map(c => c.marca));
+          this.marcasDisponibles = Array.from(marcas);
+
+          // Obtener valoraciones por cada camión
           this.camiones.forEach(camion => {
             api.get(`/api/valoraciones/camion/${camion.idCamion}`)
                 .then(res => {
                   camion.valoraciones = res.data;
+                  this.precioMinimo = Math.min(...this.camiones.map(c => c.precioPorDia));
+                  this.precioMaximo = Math.max(...this.camiones.map(c => c.precioPorDia));
                 })
                 .catch(err => {
                   console.error(`Error al obtener valoraciones del camión ${camion.idCamion}:`, err);
@@ -96,8 +153,23 @@ export default {
   computed: {
     camionesDisponibles() {
       return this.camiones.filter(camion => camion.disponibilidad);
+    },
+    camionesFiltrados() {
+      return this.camionesDisponibles.filter(camion => {
+        const coincideMarca = this.filtroMarca
+            ? camion.marca === this.filtroMarca
+            : true;
+
+        const coincidePrecio = camion.precioPorDia <= this.filtroPrecioMaximo;
+
+        const promedio = this.getPromedioValoraciones(camion.valoraciones);
+        const coincideValoracion = promedio >= this.filtroValoracionMinima;
+
+        return coincideMarca && coincidePrecio && coincideValoracion;
+      });
     }
   },
+
   methods: {
     onImageLoad(idCamion) {
       const img = new Image();
@@ -167,16 +239,35 @@ export default {
   padding-left: 16px;
   padding-right: 16px;
 }
-.camion-card {
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
-  cursor: pointer;
-  /* ⚠️ Eliminado: background-color: #fff; */
-}
+
+ .camion-card {
+   transition: transform 0.3s ease, box-shadow 0.3s ease;
+   cursor: pointer;
+   background-color: #fff;
+ }
 
 .camion-card.hovered {
   transform: scale(1.02);
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
 }
+
+/* Establece altura mínima uniforme */
+.igual-altura {
+  display: flex;
+  flex-direction: column;
+  min-height: 480px; /* Ajusta según contenido */
+}
+
+/* Espaciado y transiciones */
+.v-card-title,
+.v-card-subtitle,
+.v-card-text,
+.v-card-actions {
+  padding-left: 16px;
+  padding-right: 16px;
+}
+
+
 
 .transition-img {
   transition: height 0.5s ease-in-out;
