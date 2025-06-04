@@ -12,15 +12,6 @@ import java.util.Optional;
  */
 @Repository
 public interface CamionRepository extends JpaRepository<Camion, Integer> {
-
-    /**
-     * Busca un camión por su marca.
-     *
-     * @param marca La marca del camión.
-     * @return El camión que coincide con la marca proporcionada.
-     */
-    Camion findByMarca(String marca);
-
     /**
      * Busca un camión que coincida con una marca y modelo específicos.
      *
