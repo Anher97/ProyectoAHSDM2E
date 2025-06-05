@@ -1,22 +1,18 @@
-FROM ubuntu:latest
-LABEL authors="andres.herrador"
-
-# Etapa de compilación
 FROM maven:3.9.6-eclipse-temurin-21 AS builder
 WORKDIR /app
 COPY . .
 RUN mvn clean package -DskipTests
 
-# Etapa de ejecución
 FROM eclipse-temurin:21-jdk
 WORKDIR /app
+
+# Copiamos el JAR desde la etapa de construcción
 COPY --from=builder /app/target/*.jar app.jar
-COPY wait-for-db.sh wait-for-db.sh
-RUN chmod +x wait-for-db.sh
 
-# Instalar netcat (nc)
-RUN apt-get update && apt-get install -y netcat-openbsd && rm -rf /var/lib/apt/lists/*
-
+# Añadir dockerize (espera a DB)
+ADD https://github.com/jwilder/dockerize/releases/download/v0.6.1/dockerize-linux-amd64-v0.6.1.tar.gz dockerize.tar.gz
+RUN tar -C /usr/local/bin -xzvf dockerize.tar.gz && rm dockerize.tar.gz
 
 EXPOSE 8080
-ENTRYPOINT ["./wait-for-db.sh"]
+
+ENTRYPOINT ["dockerize", "-wait", "tcp://db:3306", "-timeout", "30s", "java", "-jar", "app.jar"]
