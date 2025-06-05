@@ -2,45 +2,49 @@
   <v-container fluid class="py-6 px-4">
     <v-row>
       <v-col cols="12" md="3">
-      <v-card class="pa-4 fill-height d-flex flex-column justify-space-between">
-        <div>
-          <!-- FILTRO POR MARCA -->
-          <v-select
-              v-model="filtroMarca"
-              :items="marcasDisponibles"
-              label="Filtrar por marca"
-              prepend-inner-icon="mdi-truck"
-              clearable
-              dense
-          />
-
-          <!-- FILTRO POR PRECIO -->
-          <v-slider
-              v-model="filtroPrecioMaximo"
-              :max="precioMaximo"
-              :min="precioMinimo"
-              step="10"
-              label="Precio máximo (€)"
-              class="mt-6"
-              thumb-label
-              hide-details
-          />
-          <div class="text-caption text-right mt-1">Hasta {{ filtroPrecioMaximo }} €</div>
-
-          <!-- FILTRO POR VALORACIÓN -->
-          <div class="mt-6">
-            <label class="text-subtitle-2">Valoración mínima</label>
-            <v-rating
-                v-model="filtroValoracionMinima"
-                color="amber"
-                background-color="grey lighten-1"
+        <v-card class="pa-4 fill-height d-flex flex-column justify-space-between">
+          <div>
+            <!-- FILTRO POR MARCA -->
+            <v-select
+                v-model="filtroMarca"
+                :items="marcasDisponibles"
+                label="Filtrar por marca"
+                prepend-inner-icon="mdi-truck"
+                clearable
                 dense
-                half-increments
             />
-          </div>
-        </div>
 
-      </v-card>
+            <!-- FILTRO POR PRECIO -->
+            <div class="mt-6">
+              <label class="text-subtitle-2">Precio máximo (€)</label>
+              <v-slider
+                  v-model="filtroPrecioMaximo"
+                  :max="precioMaximo"
+                  :min="precioMinimo"
+                  step="10"
+                  class="mt-2"
+                  thumb-label
+                  hide-details
+                  dense
+              />
+              <div class="text-caption text-right mt-1">Hasta {{ filtroPrecioMaximo }} €</div>
+            </div>
+
+            <!-- FILTRO POR VALORACIÓN -->
+            <div class="mt-6">
+              <label class="text-subtitle-2 d-block mb-2">Valoración mínima</label>
+              <v-rating
+                  v-model="filtroValoracionMinima"
+                  color="amber"
+                  background-color="grey lighten-1"
+                  dense
+                  half-increments
+              />
+            </div>
+
+          </div>
+
+        </v-card>
       </v-col>
       <!-- Contenido principal -->
       <v-col cols="12" md="9">
@@ -77,23 +81,25 @@
                 Año: {{ camion.anio }} • Precio/día: <strong>{{ camion.precioPorDia }} €</strong>
               </v-card-subtitle>
 
-              <v-divider class="my-2" />
+              <v-divider class="my-2"/>
 
               <v-card-text class="text-body-2 pb-2">
                 {{ camion.descripcion }}
               </v-card-text>
 
-              <v-card-actions class="justify-start px-4 pb-4">
-                <v-rating
-                    :model-value="getPromedioValoraciones(camion.valoraciones)"
-                    color="amber"
-                    half-increments
-                    readonly
-                    size="small"
-                />
-                <span class="ml-2 text-caption grey--text">
-                  ({{ camion.valoraciones?.length || 0 }} valoraciones)
-                </span>
+              <v-card-actions class="px-4 pb-4">
+                <div class="d-flex flex-column align-center w-100">
+                  <v-rating
+                      :model-value="getPromedioValoraciones(camion.valoraciones)"
+                      color="amber"
+                      half-increments
+                      readonly
+                      size="small"
+                  />
+                  <span class="text-caption text-grey-darken-1 mt-1">
+      ({{ camion.valoraciones?.length || 0 }} valoraciones)
+    </span>
+                </div>
               </v-card-actions>
             </v-card>
           </v-col>
@@ -240,11 +246,11 @@ export default {
   padding-right: 16px;
 }
 
- .camion-card {
-   transition: transform 0.3s ease, box-shadow 0.3s ease;
-   cursor: pointer;
-   background-color: #fff;
- }
+.camion-card {
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  cursor: pointer;
+  background-color: #fff;
+}
 
 .camion-card.hovered {
   transform: scale(1.02);
@@ -266,7 +272,6 @@ export default {
   padding-left: 16px;
   padding-right: 16px;
 }
-
 
 
 .transition-img {
