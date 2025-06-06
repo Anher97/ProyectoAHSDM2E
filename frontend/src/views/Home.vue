@@ -123,10 +123,8 @@ export default {
       filtroMarca: '',
       marcasDisponibles: [], // <- NUEVO
       imageDimensions: reactive({}),
-      filtroPrecioMaximo: 200,
       filtroValoracionMinima: 0,
-      precioMinimo: 0,
-      precioMaximo: 200,
+      filtroPrecioMaximo: 0,
     };
   },
   mounted() {
@@ -134,28 +132,29 @@ export default {
         .then((response) => {
           this.camiones = response.data;
 
-          // Extraer marcas únicas
           const marcas = new Set(this.camiones.map(c => c.marca));
           this.marcasDisponibles = Array.from(marcas);
 
-          // Obtener valoraciones por cada camión
           this.camiones.forEach(camion => {
             api.get(`/api/valoraciones/camion/${camion.idCamion}`)
                 .then(res => {
                   camion.valoraciones = res.data;
-                  this.precioMinimo = Math.min(...this.camiones.map(c => c.precioPorDia));
-                  this.precioMaximo = Math.max(...this.camiones.map(c => c.precioPorDia));
                 })
                 .catch(err => {
                   console.error(`Error al obtener valoraciones del camión ${camion.idCamion}:`, err);
                   camion.valoraciones = [];
                 });
           });
+
+          this.$nextTick(() => {
+            this.filtroPrecioMaximo = this.precioMaximo;
+          });
         })
         .catch((error) => {
           console.error('Error fetching camiones:', error);
         });
   },
+
   computed: {
     camionesDisponibles() {
       return this.camiones.filter(camion => camion.disponibilidad);
@@ -173,8 +172,21 @@ export default {
 
         return coincideMarca && coincidePrecio && coincideValoracion;
       });
-    }
+    },
+
+    precioMinimo() {
+      const disponibles = this.camionesDisponibles;
+      if (disponibles.length === 0) return 0;
+      return Math.min(...disponibles.map(c => c.precioPorDia));
+    },
+
+    precioMaximo() {
+      const disponibles = this.camionesDisponibles;
+      if (disponibles.length === 0) return 0;
+      return Math.max(...disponibles.map(c => c.precioPorDia));
+    },
   },
+
 
   methods: {
     onImageLoad(idCamion) {

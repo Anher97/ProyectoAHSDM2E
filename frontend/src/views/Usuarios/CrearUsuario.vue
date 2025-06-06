@@ -116,10 +116,18 @@
             >Registrarse
             </v-btn>
           </v-form>
-          <p v-if="mensaje" :class="{ 'success-message': mensajeExito, 'error-message': !mensajeExito }">{{
-              mensaje
-            }}</p>
         </v-card>
+        <v-alert
+            v-if="mensaje"
+            :type="mensajeExito ? 'success' : 'error'"
+            class="mt-4"
+            border="start"
+            elevation="2"
+            variant="tonal"
+            dismissible
+        >
+          {{ mensaje }}
+        </v-alert>
       </v-col>
 
       <!-- Columna de errores -->
@@ -266,7 +274,12 @@ const crearUsuario = async () => {
         withCredentials: true
       })
       mensajeExito.value = true
-      mensaje.value = 'Usuario creado exitosamente!'
+      mensaje.value = 'Usuario creado correctamente'
+
+
+      // Espera 1.5 segundos para que el usuario vea el mensaje
+      await new Promise(resolve => setTimeout(resolve, 1500))
+      alert("Redirigiendo a inicio de sesión...")
       await router.push('/login')
     } catch (error) {
       console.error('Error completo:', error)
