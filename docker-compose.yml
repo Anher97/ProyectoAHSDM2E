@@ -8,14 +8,18 @@ services:
       MARIADB_ROOT_PASSWORD: root
       MARIADB_DATABASE: tfg_ahs
     volumes:
+      # Este volumen guarda los datos de MariaDB de forma persistente.
+      # Aunque borres el contenedor o la imagen, los datos NO se eliminan.
+      # Para borrar todo: usa `docker-compose down -v
       - db_data:/var/lib/mysql
     ports:
       - "3306:3306"
     healthcheck:
-      test: ["CMD", "mariadb-admin", "ping", "-h", "localhost"]
+      test: [ "CMD", "mariadb-admin", "ping", "-h", "localhost", "-uroot", "-proot" ]
       interval: 5s
       timeout: 5s
       retries: 10
+
 
   backend:
     build: .
